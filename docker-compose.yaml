@@ -1,0 +1,78 @@
+version: '3.8'
+services:
+  # 1. База данных (PostgreSQL)
+  db:
+    image: postgres:15-alpine
+    container_name: postal_db
+    restart: always
+    environment:
+    # Переменные для настройки БД. Будут переданы в Backend.
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secret_password}
+      POSTGRES_DB: ${POSTGRES_DB:-postal_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - postal_net
+    healthcheck:
+      # Проверка готовности БД перед запуском бэкенда
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+
+# 2. Бэкенд (FastAPI)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: postal_backend
+    restart: always
+    # Команда запуска Uvicorn в режиме разработки
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+    # Маппинг для горячей перезагрузки кода
+      - ./backend/app:/app/app
+    environment:
+      # Переменные, доступные через config.py в приложении
+      POSTGRES_SERVER: db  # Имя сервиса БД в Docker сети
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secret_password}
+      POSTGRES_DB: ${POSTGRES_DB:-postal_db}
+      SECRET_KEY: ${SECRET_KEY:-super_secret_jwt_key_change_me}
+      # Разрешаем CORS для локального фронтенда
+      BACKEND_CORS_ORIGINS: '["http://localhost:3000"]'
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    networks:
+      - postal_net
+
+# 3. Фронтенд (React)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: postal_frontend
+    stdin_open: true
+    tty: true
+    ports:
+      - "3000:3000"
+    volumes:
+    # Маппинг для работы npm и hot-reload React
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - postal_net
+
+networks:
+  postal_net:
+    driver: bridge # Создание общей сети
+
+volumes:
+  postgres_data:
+  frontend_node_modules:
