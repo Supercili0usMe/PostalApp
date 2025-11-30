@@ -12,7 +12,7 @@ class User(Base):
     - 1: Сотрудник почтового отделения
     - 2: Администратор
     """
-    __tablename__ = "users"
+    __tablename__: str = "users"
 
     full_name: Mapped[str | None] = mapped_column(String(100), index=True)
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)

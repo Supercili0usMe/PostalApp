@@ -23,7 +23,7 @@ class ShipmentStatus:
 
 class PostOffice(Base):
     """Модель почтового отделения."""
-    __tablename__ = "post_offices"
+    __tablename__: str = "post_offices"
 
     name: Mapped[str] = mapped_column(String(100))
     address: Mapped[str] = mapped_column(Text)
@@ -48,7 +48,7 @@ class PostOffice(Base):
 
 class Shipment(Base):
     """Модель отправления (посылок)"""
-    __tablename__ = "shipments"
+    __tablename__: str = "shipments"
 
     # --- Основная информация ---
     tracking_number: Mapped[str] = mapped_column(String(50), unique=True, index=True)
