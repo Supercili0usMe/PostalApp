@@ -1,4 +1,3 @@
-version: '3.8'
 services:
   # 1. База данных (PostgreSQL)
   db:
@@ -26,7 +25,6 @@ services:
   backend:
     build:
       context: ./backend
-      dockerfile: Dockerfile
     container_name: postal_backend
     restart: always
     # Команда запуска Uvicorn в режиме разработки
@@ -46,7 +44,8 @@ services:
     ports:
       - "8000:8000"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     networks:
       - postal_net
 
@@ -54,16 +53,14 @@ services:
   frontend:
     build:
       context: ./frontend
-      dockerfile: Dockerfile
     container_name: postal_frontend
-    stdin_open: true
-    tty: true
+    command: npm run dev
     ports:
       - "3000:3000"
     volumes:
     # Маппинг для работы npm и hot-reload React
       - ./frontend:/app
-      - frontend_node_modules:/app/node_modules
+      - /app/node_modules
     depends_on:
       - backend
     networks:
@@ -75,4 +72,3 @@ networks:
 
 volumes:
   postgres_data:
-  frontend_node_modules:

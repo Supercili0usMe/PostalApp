@@ -1,0 +1,88 @@
+```
+lab3/
+├── backend/
+│   ├── alembic/
+│   ├── app/
+│   │   ├── api/
+│   │   │   ├── v1/
+│   │   │   │   ├── endpoints/
+│   │   │   │   │   ├── __init__.py
+│   │   │   │   │   ├── admin.py
+│   │   │   │   │   ├── auth.py
+│   │   │   │   │   ├── offices.py
+│   │   │   │   │   ├── shipments.py
+│   │   │   │   │   └── users.py
+│   │   │   │   ├── __init__.py
+│   │   │   │   └── api.py
+│   │   │   ├── __init__.py
+│   │   │   └── deps.py
+│   │   ├── core/
+│   │   │   ├── __init__.py
+│   │   │   ├── config.py
+│   │   │   └── security.py
+│   │   ├── crud/
+│   │   │   ├── __init__.py
+│   │   │   ├── crud_postal.py
+│   │   │   └── crud_user.py
+│   │   ├── db/
+│   │   │   ├── __init__.py
+│   │   │   ├── base.py
+│   │   │   └── session.py
+│   │   ├── models/
+│   │   │   ├── __init__.py
+│   │   │   ├── postal.py
+│   │   │   └── user.py
+│   │   ├── schemas/
+│   │   │   ├── __init__.py
+│   │   │   ├── office.py
+│   │   │   ├── shipment.py
+│   │   │   ├── token.py
+│   │   │   └── user.py
+│   │   ├── __init__.py
+│   │   └── main.py
+│   ├── tests/
+│   ├── alembic.ini
+│   └── Dockerfile
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── api/
+│   │   │   ├── admin.js
+│   │   │   ├── auth.js
+│   │   │   ├── axios.js
+│   │   │   ├── offices.js
+│   │   │   └── shipments.js
+│   │   ├── assets/
+│   │   ├── components/
+│   │   │   ├── Layout/
+│   │   │   ├── Modals/
+│   │   │   └── UI/
+│   │   ├── context/
+│   │   │   └── AuthContext.jsx
+│   │   ├── pages/
+│   │   │   ├── Admin/
+│   │   │   │   └── Dashboard.jsx
+│   │   │   ├── Auth/
+│   │   │   │   ├── Login.jsx
+│   │   │   │   └── Register.jsx
+│   │   │   ├── Level1_Offices/
+│   │   │   │   └── OfficeList.jsx
+│   │   │   ├── Level2_Shipments/
+│   │   │   │   └── ShipmentList.jsx
+│   │   │   └── NotFound.jsx
+│   │   ├── router/
+│   │   │   ├── AppRouter.jsx
+│   │   │   └── PrivateRoute.jsx
+│   │   ├── utils/
+│   │   │   └── constants.js
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── Dockerfile
+│   ├── package.json
+│   └── vite.config.js
+├── docker-compose.yaml
+├── pyproject.toml
+├── README.md
+├── tree_md.py
+└── uv.lock
+```
