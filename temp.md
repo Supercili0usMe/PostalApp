@@ -34,7 +34,7 @@ lab3/
 │   │   │   └── user.py
 │   │   ├── schemas/
 │   │   │   ├── __init__.py
-│   │   │   ├── office.py
+│   │   │   ├── post_office.py
 │   │   │   ├── shipment.py
 │   │   │   ├── token.py
 │   │   │   └── user.py
