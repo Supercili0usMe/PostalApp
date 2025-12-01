@@ -4,6 +4,8 @@ services:
     image: postgres:15-alpine
     container_name: postal_db
     restart: always
+    ports:
+      - "5432:5432"
     environment:
     # Переменные для настройки БД. Будут переданы в Backend.
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
