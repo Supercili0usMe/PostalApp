@@ -1,7 +1,13 @@
 from sqlalchemy import Boolean, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from typing import TYPE_CHECKING, List
 
 from app.db.base import Base
+
+# Предотвращение циклических импортов для типизации
+if TYPE_CHECKING:
+    # Добавлено для типизации Shipment
+    from .postal import Shipment 
 
 class User(Base):
     """
@@ -24,4 +30,15 @@ class User(Base):
     role: Mapped[int] = mapped_column(default=0)
 
     # Связь с посылками, которые отправил пользователь
-    shipments: Mapped[list["Shipment"]] = relationship(back_populates="sender")
+    # ИСПРАВЛЕНО: Явно указано условие объединения по sender_id
+    shipments: Mapped[List["Shipment"]] = relationship(
+        primaryjoin="User.id == Shipment.sender_id",
+        back_populates="sender"
+    )
+
+    # ДОБАВЛЕНО: Связь с посылками, которые должен получить пользователь
+    # Явно указано условие объединения по recipient_id
+    received_shipments: Mapped[List["Shipment"]] = relationship(
+        primaryjoin="User.id == Shipment.recipient_id",
+        back_populates="recipient"
+    )

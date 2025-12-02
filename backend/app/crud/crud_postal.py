@@ -1,11 +1,23 @@
+import random
+import string
 from typing import Optional, Sequence
 
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.crud.base import CRUDBase
-from app.models.postal import PostOffice
+from app.models.postal import PostOffice, Shipment, ShipmentStatus
 from app.schemas.post_office import PostOfficeCreate, PostOfficeUpdate
+from app.schemas.shipment import ShipmentCreate, ShipmentUpdate
+
+# --------------------------------------------------------------------
+# Утилита для генерации трек-номера
+# --------------------------------------------------------------------
+
+def generate_tracking_number(length: int = 16) -> str:
+    """Генерирует уникальный номер отслеживания (16 символов, A-Z, 0-9)."""
+    characters = string.ascii_uppercase + string.digits
+    return ''.join(random.choice(characters) for _ in range(length))
 
 # ====================================================================
 # 1. CRUD для PostOffice (Почтовое отделение)
@@ -34,10 +46,55 @@ class CRUDPostOffice(CRUDBase[PostOffice, PostOfficeUpdate, PostOfficeCreate]):
             .limit(limit)
         )
         result = await db.execute(stmt)
-        return result.scalar().all()
+        return result.scalars().all()
     
 post_office = CRUDPostOffice(PostOffice)
 
 # ====================================================================
 # 2. CRUD для Shipment (Отправление).
 # ====================================================================
+
+class CRUDShipment(CRUDBase[Shipment, ShipmentCreate, ShipmentUpdate]):
+    """
+    CRUD-операции для модели Shipment.
+    """
+
+    async def create(self, db: AsyncSession, *, obj_in: ShipmentCreate) -> Shipment:
+        """
+        Создает новое отправление, автоматически генерируя номер отслеживания
+        и устанавливая начальный статус (REGISTERED).
+        """
+        # 1. Генерация номера отслеживания
+        tracking_number = generate_tracking_number()
+
+        # 2. Создание словаря данных из Pydantic-схемы
+        create_data = obj_in.model_dump()
+
+        # 3. Установка дополнительных полей:
+        create_data['tracking_number'] = tracking_number
+        create_data['status'] = ShipmentStatus.REGISTERED # Начальный статус
+
+        # 4. Создание и сохранение объекта
+        db_obj = self.model(**create_data) 
+        db.add(db_obj)
+        await db.commit()
+        await db.refresh(db_obj)
+        return db_obj
+    
+    async def get_shipments_at_destination_office(
+            self, db: AsyncSession, *, office_id: int, skip: int = 0, limit: int = 100
+    ) -> Sequence[Shipment]:
+        """
+        Получает список отправлений, которые в данный момент находятся
+        в указанном отделении (destination_office_id).
+        """
+        stmt = (
+            select(self.model)
+            .where(self.model.destination_office_id == office_id)
+            .offset(skip)
+            .limit(limit)
+        )
+        result = await db.execute(stmt)
+        return result.scalars().all()
+
+shipment = CRUDShipment(Shipment)
