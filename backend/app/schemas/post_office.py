@@ -7,8 +7,8 @@ class PostOfficeBase(BaseModel):
     name: str = Field(..., max_length=100, description="Название или индекс отделения")
     city: str = Field(..., max_length=50, description="Город, где находится отделение")
     address: str = Field(..., description="Полный адрес отделения")
-    latitude: Optional[float] = Field(None, description="Широта (геокоординаты)")
-    longitude: Optional[float] = Field(None, description="Долгота (геокоординаты)")
+    latitude: Optional[float] = Field(None, ge=-90.0, le=90.0, description="Широта (геокоординаты)")
+    longitude: Optional[float] = Field(None, ge=-180.0, le=180.0, description="Долгота (геокоординаты)")
 
 # Схема для создания
 class PostOfficeCreate(PostOfficeBase):
