@@ -20,9 +20,10 @@ class Settings(BaseSettings):
     POSTGRES_PORT: str = Field("5432", env="POSTGRES_PORT")
     POSTGRES_DB: str = Field("postal_db", env="POSTGRES_DB")
 
-    # УДАЛЕНО: model_validator(mode='before')
-    # ИСПРАВЛЕНИЕ: Используем @property для вычисления URL
-    # Это гарантирует, что все поля выше уже инициализированы и доступны через self.
+    # --- Настройки JWT ---
+    # Время жизни токена в минутах (стандартно 30 минут)
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(30, description="Время жизни JWT токена (минуты)")
+    
     @property
     def SQLALCHEMY_DATABASE_URI(self) -> str:
         """Собирает полный асинхронный URL для подключения к базе данных."""
