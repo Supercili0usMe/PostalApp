@@ -2,6 +2,10 @@
 lab3/
 ├── backend/
 │   ├── alembic/
+│   │   ├── versions/
+│   │   ├── env.py
+│   │   ├── README
+│   │   └── script.py.mako
 │   ├── app/
 │   │   ├── api/
 │   │   │   ├── v1/
@@ -22,6 +26,7 @@ lab3/
 │   │   │   └── security.py
 │   │   ├── crud/
 │   │   │   ├── __init__.py
+│   │   │   ├── base.py
 │   │   │   ├── crud_postal.py
 │   │   │   └── crud_user.py
 │   │   ├── db/
@@ -42,8 +47,10 @@ lab3/
 │   │   └── main.py
 │   ├── tests/
 │   ├── alembic.ini
-│   └── Dockerfile
+│   ├── Dockerfile
+│   └── requirements.txt
 ├── frontend/
+│   ├── node_modules/
 │   ├── public/
 │   ├── src/
 │   │   ├── api/
@@ -80,9 +87,13 @@ lab3/
 │   ├── Dockerfile
 │   ├── package.json
 │   └── vite.config.js
+├── alembic.ini
 ├── docker-compose.yaml
+├── lifetime.pdf
+├── main.py
 ├── pyproject.toml
 ├── README.md
+├── temp.md
 ├── tree_md.py
 └── uv.lock
 ```
