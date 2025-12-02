@@ -1,57 +1,44 @@
-# --- STAGE 1: Build (для установки зависимостей) ---
-FROM python:3.11-slim AS builder
+# --- Stage 1: Build Stage (Сборка зависимостей) ---
+FROM python:3.11-slim as builder
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
-
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
-        build-essential \
-        gcc \
-        libpq-dev \
-    && rm -rf /var/lib/apt/lists/*
-
+# Установка рабочей директории
 WORKDIR /app
 
-RUN python -m pip install --upgrade pip setuptools wheel
+# 1. Устанавливаем системные пакеты для компиляции (gcc, build-essential)
+# libpq-dev нужен для сборки драйверов базы данных (если они не binary)
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    gcc \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
 
-# Устанавливаем пакеты (включая alembic)
-RUN pip install --no-cache-dir --prefix=/install \
-    fastapi \
-    "uvicorn[standard]" \
-    python-dotenv \
-    pydantic-settings \
-    asyncpg \
-    psycopg2-binary \
-    SQLAlchemy \
-    alembic
+# 2. Копируем requirements.txt
+COPY requirements.txt .
 
-# --- STAGE 2: Final (runtime) ---
+# 3. Устанавливаем зависимости
+# Теперь gcc доступен, и pycryptodome успешно скомпилируется
+RUN pip install --no-cache-dir -r requirements.txt
+
+# --- Stage 2: Final Image (Финальный образ) ---
 FROM python:3.11-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    PATH="/install/bin:${PATH}" \
-    PYTHONPATH="/install/lib/python3.11/site-packages:${PYTHONPATH}"
-
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
-        libpq5 \
-    && rm -rf /var/lib/apt/lists/*
-
+# Установка рабочей директории
 WORKDIR /app
 
-COPY --from=builder /install /install
+# 4. Устанавливаем runtime-библиотеки для PostgreSQL
+# В финальном образе компилятор не нужен, но нужны библиотеки для работы драйверов
+RUN apt-get update && apt-get install -y \
+    libpq5 \
+    && rm -rf /var/lib/apt/lists/*
 
-# --- ИСПРАВЛЕНИЕ ЗДЕСЬ ---
-# 1. Копируем конфиг alembic в корень рабочей директории /app
+# 5. Копируем установленные зависимости из builder
+COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
+
+# 6. Копируем код приложения (пути относительно папки backend, так как context: ./backend)
+COPY ./app /app/app
+COPY ./alembic /app/alembic
 COPY ./alembic.ini /app/alembic.ini
 
-# 2. Копируем папку с миграциями
-COPY ./alembic /app/alembic
-
-# 3. Копируем код приложения
-COPY ./app /app/app
-# -------------------------
-
-EXPOSE 8000
+# Команда запуска
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

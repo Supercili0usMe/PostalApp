@@ -57,12 +57,12 @@ class Shipment(Base):
 
     # 1. Отправитель
     sender_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    sender: Mapped["User"] = relationship(backref="sent_shipments")
+    sender: Mapped["User"] = relationship(back_populates="shipments")
 
     # 2. Отделение отправления
     origin_office_id: Mapped[int] = mapped_column(ForeignKey("post_offices.id"))
     sender_office: Mapped["PostOffice"] = relationship(
-        back_populates="sent_shipments",
+        back_populates="send_shipments",
         foreign_keys=[origin_office_id]
     )
 

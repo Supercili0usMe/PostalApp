@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     # --- Общие настройки ---
     PROJECT_NAME: str = "Postal Service API"
     SECRET_KEY: str = Field(..., env="SECRET_KEY")
+    API_V1_STR: str = "/api/v1"
     
     # --- Настройки БД ---
     # Все поля БД явно определены с дефолтными значениями
