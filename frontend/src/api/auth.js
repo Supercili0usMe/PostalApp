@@ -1,5 +1,11 @@
 import { API_BASE_URL } from '../utils/constants';
 
+// Функция для получения авторизационных заголовков
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('access_token');
+  return token ? { 'Authorization': `Bearer ${token}` } : {};
+};
+
 /**
  * Аутентификация пользователя
  * @param {string} email - Email пользователя

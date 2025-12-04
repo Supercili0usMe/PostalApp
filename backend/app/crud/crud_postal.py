@@ -61,7 +61,7 @@ class CRUDShipment(CRUDBase[Shipment, ShipmentCreate, ShipmentUpdate]):
 
     async def create(self, db: AsyncSession, *, obj_in: ShipmentCreate) -> Shipment:
         """
-        Создает новое отправление, автоматически генерируя номер отслеживания
+        Создает новую посылку, автоматически генерируя номер отслеживания
         и устанавливая начальный статус (REGISTERED).
         """
         from sqlalchemy.orm import selectinload
@@ -88,7 +88,7 @@ class CRUDShipment(CRUDBase[Shipment, ShipmentCreate, ShipmentUpdate]):
             self, db: AsyncSession, *, office_id: int, skip: int = 0, limit: int = 100
     ) -> Sequence[Shipment]:
         """
-        Получает список отправлений, которые в данный момент находятся
+        Получает список посылок, которые в данный момент находятся
         в указанном отделении (destination_office_id).
         """
         stmt = (

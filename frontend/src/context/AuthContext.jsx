@@ -18,7 +18,15 @@ const decodeJWT = (token) => {
       return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
     }).join(''));
 
-    return JSON.parse(jsonPayload);
+    const decoded = JSON.parse(jsonPayload);
+
+    // Проверяем, не истек ли токен
+    if (decoded.exp && decoded.exp * 1000 < Date.now()) {
+      console.warn('JWT token has expired');
+      return null;
+    }
+
+    return decoded;
   } catch (error) {
     console.error('Error decoding JWT:', error);
     return null;
@@ -29,31 +37,43 @@ export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
+    // Функция для проверки и установки пользователя из токена
+    const validateAndSetUser = (token) => {
+        try {
+            const decoded = decodeJWT(token);
+            if (decoded && decoded.sub && decoded.user_id) {
+                const userData = {
+                    id: decoded.user_id,
+                    email: decoded.sub,
+                    role: decoded.role || USER_ROLES.CLIENT
+                };
+                setUser(userData);
+                localStorage.setItem('user_data', JSON.stringify(userData));
+                return true;
+            } else {
+                // Токен невалиден или истек
+                clearAuthData();
+                return false;
+            }
+        } catch (e) {
+            console.error('Error parsing token:', e);
+            clearAuthData();
+            return false;
+        }
+    };
+
+    // Функция для очистки данных аутентификации
+    const clearAuthData = () => {
+        setUser(null);
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('user_data');
+    };
+
     useEffect(() => {
         const storedToken = localStorage.getItem('access_token');
 
         if (storedToken) {
-            try {
-                // Декодируем токен для получения данных пользователя
-                const decoded = decodeJWT(storedToken);
-                if (decoded && decoded.sub && decoded.user_id) {
-                    const userData = {
-                        id: decoded.user_id,
-                        email: decoded.sub,
-                        role: decoded.role || USER_ROLES.CLIENT
-                    };
-                    setUser(userData);
-                    localStorage.setItem('user_data', JSON.stringify(userData));
-                } else {
-                    // Токен невалиден
-                    localStorage.removeItem('access_token');
-                    localStorage.removeItem('user_data');
-                }
-            } catch (e) {
-                console.error('Error parsing stored token:', e);
-                localStorage.removeItem('access_token');
-                localStorage.removeItem('user_data');
-            }
+            validateAndSetUser(storedToken);
         }
         setLoading(false);
     }, []);
@@ -80,10 +100,40 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
+    // Периодическая проверка токена на истечение
+    useEffect(() => {
+        if (!user) return;
+
+        const checkTokenExpiration = () => {
+            const token = localStorage.getItem('access_token');
+            if (token && !decodeJWT(token)) {
+                console.log('Token expired, logging out...');
+                clearAuthData();
+            }
+        };
+
+        // Проверяем каждые 30 секунд
+        const interval = setInterval(checkTokenExpiration, 30000);
+
+        return () => clearInterval(interval);
+    }, [user]);
+
+    // Слушаем событие logout от axios interceptor
+    useEffect(() => {
+        const handleLogout = () => {
+            console.log('Logout triggered by API interceptor');
+            clearAuthData();
+        };
+
+        window.addEventListener('auth:logout', handleLogout);
+
+        return () => {
+            window.removeEventListener('auth:logout', handleLogout);
+        };
+    }, []);
+
     const logout = () => {
-        setUser(null);
-        localStorage.removeItem('access_token');
-        localStorage.removeItem('user_data');
+        clearAuthData();
         // Редирект обрабатывается в компонентах или роутере через useEffect/Navigate
     };
 
@@ -93,6 +143,12 @@ export const AuthProvider = ({ children }) => {
         return user.role >= requiredRole;
     };
 
+    // Функция для проверки валидности токена (для использования в компонентах)
+    const isTokenValid = () => {
+        const token = localStorage.getItem('access_token');
+        return token && decodeJWT(token) !== null;
+    };
+
     const contextValue = useMemo(() => ({
         user,
         loading,
@@ -100,6 +156,7 @@ export const AuthProvider = ({ children }) => {
         login,
         logout,
         hasAccess,
+        isTokenValid,
     }), [user, loading]);
 
     if (loading) {

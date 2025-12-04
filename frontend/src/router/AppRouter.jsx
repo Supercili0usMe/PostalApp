@@ -1,5 +1,6 @@
-import React from 'react';
-import { Routes, Route } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Routes, Route, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { PATHS, USER_ROLES } from '../utils/constants';
 
 // Layouts
@@ -22,6 +23,37 @@ const Profile = () => <div className="p-8 bg-white rounded-xl shadow"><h1>Про
 const Dashboard = AdminDashboard;
 
 const AppRouter = () => {
+    const { isAuthenticated, loading } = useAuth();
+    const navigate = useNavigate();
+
+    // Обработка автоматического logout
+    useEffect(() => {
+        const handleAuthLogout = () => {
+            // Если пользователь был аутентифицирован и logout произошел автоматически
+            if (isAuthenticated) {
+                navigate(PATHS.LOGIN, { replace: true });
+            }
+        };
+
+        window.addEventListener('auth:logout', handleAuthLogout);
+
+        return () => {
+            window.removeEventListener('auth:logout', handleAuthLogout);
+        };
+    }, [isAuthenticated, navigate]);
+
+    // Не рендерим роуты пока загружается аутентификация
+    if (loading) {
+        return (
+            <div className="h-screen flex items-center justify-center bg-gray-50">
+                <div className="text-center">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto"></div>
+                    <p className="mt-4 text-gray-600">Загрузка приложения...</p>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <Routes>
             {/* Публичные маршруты */}

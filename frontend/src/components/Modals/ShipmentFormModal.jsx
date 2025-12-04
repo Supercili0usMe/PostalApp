@@ -6,7 +6,7 @@ import { createShipment, updateShipment } from '../../api/shipments';
 import { getOffices } from '../../api/offices';
 import { getUsers } from '../../api/users';
 
-// Статусы отправлений
+// Статусы посылок
 const SHIPMENT_STATUSES = {
     0: 'Зарегистрировано',
     1: 'В пути',
@@ -129,7 +129,7 @@ const ShipmentFormModal = ({ isOpen, onClose, shipment, officeId, onSuccess }) =
         }
 
         if (!formData.origin_office_id) {
-            newErrors.origin_office_id = 'Отделение отправления обязательно';
+            newErrors.origin_office_id = 'Отделение посылки обязательно';
         }
 
         if (!formData.destination_office_id) {
@@ -137,7 +137,7 @@ const ShipmentFormModal = ({ isOpen, onClose, shipment, officeId, onSuccess }) =
         }
 
         if (formData.origin_office_id === formData.destination_office_id) {
-            newErrors.destination_office_id = 'Отделение отправления и назначения не могут совпадать';
+            newErrors.destination_office_id = 'Отделение посылки и назначения не могут совпадать';
         }
 
         if (!formData.weight_kg || formData.weight_kg <= 0) {
@@ -153,7 +153,7 @@ const ShipmentFormModal = ({ isOpen, onClose, shipment, officeId, onSuccess }) =
         }
 
         if (isEditing && (formData.status < 0 || formData.status > 5)) {
-            newErrors.status = 'Некорректный статус отправления';
+            newErrors.status = 'Некорректный статус посылки';
         }
 
         setErrors(newErrors);
@@ -204,7 +204,7 @@ const ShipmentFormModal = ({ isOpen, onClose, shipment, officeId, onSuccess }) =
                 // Если есть детальная ошибка от сервера
                 setErrors({ general: error.response.data.detail });
             } else {
-                setErrors({ general: isEditing ? 'Ошибка при обновлении отправления' : 'Ошибка при создании отправления' });
+                setErrors({ general: isEditing ? 'Ошибка при обновлении посылки' : 'Ошибка при создании посылки' });
             }
         } finally {
             setLoading(false);
@@ -221,7 +221,7 @@ const ShipmentFormModal = ({ isOpen, onClose, shipment, officeId, onSuccess }) =
         <Modal
             isOpen={isOpen}
             onClose={handleClose}
-            title={isEditing ? 'Редактировать отправление' : 'Создать новое отправление'}
+            title={isEditing ? 'Редактировать посылку' : 'Создать новую посылку'}
             size="lg"
         >
             <form onSubmit={handleSubmit}>
@@ -292,7 +292,7 @@ const ShipmentFormModal = ({ isOpen, onClose, shipment, officeId, onSuccess }) =
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Отделение отправления <span className="text-red-500">*</span>
+                            Отделение посылки <span className="text-red-500">*</span>
                         </label>
                         <select
                             name="origin_office_id"
@@ -305,7 +305,7 @@ const ShipmentFormModal = ({ isOpen, onClose, shipment, officeId, onSuccess }) =
                             disabled={officesLoading}
                         >
                             <option value="">
-                                {officesLoading ? 'Загрузка...' : 'Выберите отделение отправления'}
+                                {officesLoading ? 'Загрузка...' : 'Выберите отделение посылки'}
                             </option>
                             {offices.map(office => (
                                 <option key={office.id} value={office.id}>
@@ -402,7 +402,7 @@ const ShipmentFormModal = ({ isOpen, onClose, shipment, officeId, onSuccess }) =
                     name="description"
                     value={formData.description}
                     onChange={handleInputChange}
-                    placeholder="Краткое описание содержимого отправления"
+                    placeholder="Краткое описание содержимого посылки"
                     error={errors.description}
                 />
 

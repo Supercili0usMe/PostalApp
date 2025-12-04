@@ -166,15 +166,17 @@ const OfficeList = () => {
                             <div className="flex justify-between items-start mb-3">
                                 <h3 className="font-semibold text-gray-900">{office.name}</h3>
                                 <div className="flex space-x-1">
+                                    {isAdmin && (
                                     <button
                                         onClick={() => navigate(`/shipments/office/${office.id}`)}
                                         className="text-green-600 hover:text-green-800 p-1"
-                                        title="Показать отправления"
+                                        title="Показать посылки"
                                     >
                                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                                         </svg>
                                     </button>
+                                    )}
                                     {isAdmin && (
                                         <>
                                             <button
@@ -204,7 +206,7 @@ const OfficeList = () => {
                                 <p><span className="font-medium">Город:</span> {office.city}</p>
                                 <p><span className="font-medium">Адрес:</span> {office.address}</p>
                                 {(office.latitude && office.longitude) && (
-                                    <p><span className="font-medium">Координаты:</span> {office.latitude}, {office.longitude}</p>
+                                    <p><span className="font-medium">Координаты:</span> {office.latitude}°, {office.longitude}°</p>
                                 )}
                             </div>
                         </div>

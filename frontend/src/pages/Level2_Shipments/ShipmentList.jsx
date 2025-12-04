@@ -11,7 +11,7 @@ import LoadingSpinner from '../../components/UI/LoadingSpinner';
 import ShipmentFormModal from '../../components/Modals/ShipmentFormModal';
 import ConfirmDeleteModal from '../../components/Modals/ConfirmDeleteModal';
 
-// Статусы отправлений
+// Статусы посылок
 const SHIPMENT_STATUSES = {
     0: { label: 'Зарегистрировано', color: 'bg-gray-100 text-gray-800' },
     1: { label: 'В пути', color: 'bg-blue-100 text-blue-800' },
@@ -70,7 +70,7 @@ const ShipmentList = () => {
         }
     };
 
-    // Загрузка списка отправлений
+    // Загрузка списка посылок
     const loadShipments = async () => {
         if (!currentUser) return;
 
@@ -80,14 +80,21 @@ const ShipmentList = () => {
             let data;
 
             if (officeId) {
-                // Загружаем отправления для конкретного отделения
-                data = await getShipmentsAtOffice(parseInt(officeId));
+                if (hasAccess(USER_ROLES.ADMIN)) {
+                    // Админ видит все посылки в отделении
+                    data = await getShipmentsAtOffice(parseInt(officeId));
+                } else {
+                    // Обычный пользователь видит только свои посылки в этом отделении
+                    const myShipments = await getMyShipments();
+                    // Фильтруем посылки, которые должны быть доставлены в это отделение
+                    data = myShipments.filter(shipment => shipment.destination_office_id === parseInt(officeId));
+                }
             } else {
                 if (hasAccess(USER_ROLES.ADMIN)) {
-                    // Админ видит все отправления
+                    // Админ видит все посылки
                     data = await getShipments();
                 } else {
-                    // Обычный пользователь видит только свои отправления
+                    // Обычный пользователь видит только свои посылки
                     data = await getMyShipments();
                 }
             }
@@ -96,9 +103,9 @@ const ShipmentList = () => {
         } catch (error) {
             console.error('Load shipments error:', error);
             if (error.response?.status === 403) {
-                setError('У вас нет прав для просмотра отправлений');
+                setError('У вас нет прав для просмотра посылок');
             } else {
-                setError('Не удалось загрузить список отправлений');
+                setError('Не удалось загрузить список посылок');
             }
         } finally {
             setLoading(false);
@@ -116,7 +123,7 @@ const ShipmentList = () => {
         }
     }, [currentUser, officeId]);
 
-    // Фильтрация отправлений по поисковому запросу
+    // Фильтрация посылок по поисковому запросу
     const filteredShipments = shipments.filter(shipment =>
         shipment.tracking_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (shipment.sender?.full_name && shipment.sender.full_name.toLowerCase().includes(searchTerm.toLowerCase())) ||
@@ -144,7 +151,7 @@ const ShipmentList = () => {
             setDeletingShipment(null);
         } catch (error) {
             console.error('Delete shipment error:', error);
-            setError('Не удалось удалить отправление');
+            setError('Не удалось удалить посылку');
         } finally {
             setDeleteLoading(false);
         }
@@ -165,7 +172,7 @@ const ShipmentList = () => {
                 <div className="flex items-center justify-center py-12">
                     <LoadingSpinner size="lg" />
                     <span className="ml-3 text-gray-600">
-                        {officeLoading ? 'Загрузка данных отделения...' : 'Загрузка отправлений...'}
+                        {officeLoading ? 'Загрузка данных отделения...' : 'Загрузка посылок...'}
                     </span>
                 </div>
             </div>
@@ -179,18 +186,22 @@ const ShipmentList = () => {
                 <div>
                     <h1 className="text-2xl font-semibold text-gray-800">
                         {officeId
-                            ? `Отправления отделения: ${office?.name || 'Загрузка...'}`
+                            ? hasAccess(USER_ROLES.ADMIN)
+                                ? `Посылки отделения: ${office?.name || 'Загрузка...'}`
+                                : `Мои посылки в отделении: ${office?.name || 'Загрузка...'}`
                             : hasAccess(USER_ROLES.ADMIN)
-                                ? 'Все отправления'
-                                : 'Мои отправления'
+                                ? 'Все посылки'
+                                : 'Мои посылки'
                         }
                     </h1>
                     <p className="text-gray-600 mt-1">
                         {officeId
-                            ? `Просмотр отправлений, готовых к выдаче в отделении ${office?.city || ''}`
+                            ? hasAccess(USER_ROLES.ADMIN)
+                                ? `Просмотр всех посылок, готовых к выдаче в отделении ${office?.city || ''}`
+                                : `Просмотр ваших посылок, ожидающих выдачи в отделении ${office?.city || ''}`
                             : hasAccess(USER_ROLES.ADMIN)
-                                ? 'Просмотр всех отправлений системы'
-                                : 'Просмотр ваших отправлений'
+                                ? 'Просмотр всех посылок системы'
+                                : 'Просмотр ваших посылок'
                         }
                     </p>
                 </div>
@@ -215,7 +226,7 @@ const ShipmentList = () => {
                             <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                             </svg>
-                            Создать отправление
+                            Создать посылку
                         </Button>
                     )}
                 </div>
@@ -224,7 +235,7 @@ const ShipmentList = () => {
             {/* Информационное сообщение только для админов */}
             {isAdmin && (
                 <div className="p-4 border-l-4 border-blue-500 bg-blue-50 text-blue-700 rounded-lg mb-6">
-                    <p>Администраторы могут создавать, редактировать и удалять отправления.</p>
+                    <p>Администраторы могут создавать, редактировать и удалять посылки.</p>
                 </div>
             )}
 
@@ -239,32 +250,34 @@ const ShipmentList = () => {
             <div className="mb-6">
                 <input
                     type="text"
-                    placeholder="Поиск по трек-номеру, отправителю, получателю или описанию..."
+                    placeholder="Поиск по трек-номеру или описанию..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 />
             </div>
 
-            {/* Список отправлений */}
+            {/* Список посылок */}
             {filteredShipments.length === 0 ? (
                 <div className="text-center py-12">
                     <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                     </svg>
-                    <h3 className="mt-2 text-sm font-medium text-gray-900">Нет отправлений</h3>
+                    <h3 className="mt-2 text-sm font-medium text-gray-900">Нет посылок</h3>
                     <p className="mt-1 text-sm text-gray-500">
                         {searchTerm
                             ? 'По вашему запросу ничего не найдено.'
                             : officeId
-                                ? 'В этом отделении нет отправлений, готовых к выдаче.'
-                                : 'Список отправлений пуст.'
+                                ? hasAccess(USER_ROLES.ADMIN)
+                                    ? 'В этом отделении нет посылок, готовых к выдаче.'
+                                    : 'У вас нет посылок, ожидающих выдачи в этом отделении.'
+                                : 'Список посылок пуст.'
                         }
                     </p>
                     {isAdmin && !searchTerm && !officeId && (
                         <div className="mt-6">
                             <Button onClick={() => setShowCreateModal(true)} variant="primary">
-                                Создать первое отправление
+                                Создать первую посылку
                             </Button>
                         </div>
                     )}
@@ -349,7 +362,7 @@ const ShipmentList = () => {
             {/* Статистика */}
             <div className="mt-6 pt-4 border-t border-gray-200">
                 <p className="text-sm text-gray-600">
-                    Показано {filteredShipments.length} из {shipments.length} отправлений
+                    Показано {filteredShipments.length} из {shipments.length} посылок
                     {searchTerm && ` (поиск: "${searchTerm}")`}
                 </p>
             </div>
@@ -373,8 +386,8 @@ const ShipmentList = () => {
                 isOpen={!!deletingShipment}
                 onClose={() => setDeletingShipment(null)}
                 onConfirm={handleDeleteConfirm}
-                title="Удалить отправление"
-                message={`Вы уверены, что хотите удалить отправление "${deletingShipment?.tracking_number}"? Это действие нельзя отменить.`}
+                title="Удалить посылку"
+                message={`Вы уверены, что хотите удалить посылку "${deletingShipment?.tracking_number}"? Это действие нельзя отменить.`}
                 loading={deleteLoading}
             />
         </div>

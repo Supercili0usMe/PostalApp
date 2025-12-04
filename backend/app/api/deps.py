@@ -76,10 +76,10 @@ def get_current_superuser(current_user: User = Depends(get_current_active_user))
     Возвращает суперпользователя (Админа).
     """
 
-    if not current_user.is_superuser:
+    if current_user.role < 2:  # 2 = ADMIN role
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Недостаточно прав для выполнения операции (требуется администратор)"
         )
-    
+
     return current_user

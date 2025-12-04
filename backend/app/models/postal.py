@@ -47,7 +47,7 @@ class PostOffice(Base):
 # ====================================================================
 
 class Shipment(Base):
-    """Модель отправления (посылок)"""
+    """Модель посылки"""
     __tablename__: str = "shipments"
 
     # --- Основная информация ---
@@ -69,7 +69,7 @@ class Shipment(Base):
         foreign_keys=[recipient_id]
     )
 
-    # 2. Отделение отправления
+    # 2. Отделение отправки
     origin_office_id: Mapped[int] = mapped_column(ForeignKey("post_offices.id"))
     sender_office: Mapped["PostOffice"] = relationship(
         back_populates="send_shipments",
@@ -83,7 +83,7 @@ class Shipment(Base):
         foreign_keys=[destination_office_id]
     )
 
-    # Статус отправления
+    # Статус посылки
     status: Mapped[int] = mapped_column(Integer, default=ShipmentStatus.REGISTERED, index=True)
 
     # Дата предполагаемой доставки

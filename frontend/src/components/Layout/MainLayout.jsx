@@ -17,11 +17,11 @@ const getRoleName = (role) => {
 // Конфигурация меню
 const navigationItems = [
     { name: 'Обзор', href: PATHS.DASHBOARD, icon: Home, roles: [USER_ROLES.CLIENT, USER_ROLES.EMPLOYEE, USER_ROLES.ADMIN] },
-    { name: 'Мои Отправления', href: PATHS.SHIPMENTS, icon: Package, roles: [USER_ROLES.CLIENT] },
-    { name: 'Управление Отправлениями', href: PATHS.SHIPMENTS, icon: Package, roles: [USER_ROLES.EMPLOYEE, USER_ROLES.ADMIN] },
+    { name: 'Мои посылки', href: PATHS.SHIPMENTS, icon: Package, roles: [USER_ROLES.CLIENT] },
+    { name: 'Управление посылками', href: PATHS.SHIPMENTS, icon: Package, roles: [USER_ROLES.EMPLOYEE, USER_ROLES.ADMIN] },
     { name: 'Отделения', href: PATHS.OFFICES, icon: MapPin, roles: [USER_ROLES.CLIENT, USER_ROLES.EMPLOYEE, USER_ROLES.ADMIN] },
     { name: 'Профиль', href: PATHS.PROFILE, icon: User, roles: [USER_ROLES.CLIENT, USER_ROLES.EMPLOYEE, USER_ROLES.ADMIN] },
-    { name: 'Панель Админа', href: PATHS.ADMIN_DASHBOARD, icon: Home, roles: [USER_ROLES.ADMIN] },
+    { name: 'Панель админа', href: PATHS.ADMIN_DASHBOARD, icon: Home, roles: [USER_ROLES.ADMIN] },
 ];
 
 const Sidebar = ({ userRole, onClose }) => {

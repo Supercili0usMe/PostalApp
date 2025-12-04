@@ -31,9 +31,14 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       // Токен истек или недействителен
+      console.log('401 Unauthorized - token expired or invalid');
       localStorage.removeItem('access_token');
       localStorage.removeItem('user_data');
-      window.location.href = '/auth/login';
+
+      // Диспатчим событие для logout вместо прямого редиректа
+      window.dispatchEvent(new CustomEvent('auth:logout'));
+
+      // Не делаем редирект здесь, чтобы React Router мог обработать это корректно
     }
     return Promise.reject(error);
   }

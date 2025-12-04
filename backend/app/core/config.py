@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(30, description="Время жизни JWT токена (минуты)")
 
     # --- Настройки CORS ---
-    BACKEND_CORS_ORIGINS: str = Field("http://localhost:3000", env="BACKEND_CORS_ORIGINS")
+    BACKEND_CORS_ORIGINS: str = Field("http://localhost:3000,http://localhost:5173,http://127.0.0.1:3000,http://127.0.0.1:5173", env="BACKEND_CORS_ORIGINS")
 
     @property
     def CORS_ORIGINS(self) -> list[str]:
