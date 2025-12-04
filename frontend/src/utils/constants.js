@@ -30,6 +30,7 @@ export const PATHS = {
 
     // Уровень 2: Отправления (Доступно всем аутентифицированным)
     SHIPMENTS: '/shipments',
+    SHIPMENTS_BY_OFFICE: '/shipments/office/:officeId',
 
     // Уровень 3: Админ-панель (Доступно только Админам)
     ADMIN_DASHBOARD: '/admin/dashboard',

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 from sqlalchemy import String, Integer, Float, ForeignKey, DateTime, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import TYPE_CHECKING, List
@@ -87,7 +87,7 @@ class Shipment(Base):
     status: Mapped[int] = mapped_column(Integer, default=ShipmentStatus.REGISTERED, index=True)
 
     # Дата предполагаемой доставки
-    estimated_delivery_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    estimated_delivery_date: Mapped[date | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # Дата фактической доставки
     delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

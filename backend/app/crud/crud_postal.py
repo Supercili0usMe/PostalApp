@@ -64,6 +64,8 @@ class CRUDShipment(CRUDBase[Shipment, ShipmentCreate, ShipmentUpdate]):
         Создает новое отправление, автоматически генерируя номер отслеживания
         и устанавливая начальный статус (REGISTERED).
         """
+        from sqlalchemy.orm import selectinload
+
         # 1. Генерация номера отслеживания
         tracking_number = generate_tracking_number()
 
@@ -75,10 +77,11 @@ class CRUDShipment(CRUDBase[Shipment, ShipmentCreate, ShipmentUpdate]):
         create_data['status'] = ShipmentStatus.REGISTERED # Начальный статус
 
         # 4. Создание и сохранение объекта
-        db_obj = self.model(**create_data) 
+        db_obj = self.model(**create_data)
         db.add(db_obj)
         await db.commit()
-        await db.refresh(db_obj)
+        await db.refresh(db_obj, ['sender', 'recipient'])
+
         return db_obj
     
     async def get_shipments_at_destination_office(

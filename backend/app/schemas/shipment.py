@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import Optional
-from datetime import datetime
+from datetime import datetime, date
 
 # Базовая схема для создания отправления
 class ShipmentBase(BaseModel):
@@ -14,9 +14,12 @@ class ShipmentBase(BaseModel):
     
     # Вес в килограммах (как в ORM-модели)
     weight_kg: float = Field(..., gt=0.0, description="Вес отправления в килограммах")
-    
+
     # Описание
     description: Optional[str] = Field(None, max_length=255, description="Краткое описание содержимого")
+
+    # Дата предполагаемой доставки
+    estimated_delivery_date: Optional[date] = Field(None, description="Дата предполагаемой доставки")
 
 # Схема для создания
 class ShipmentCreate(ShipmentBase):
@@ -34,10 +37,14 @@ class ShipmentResponse(ShipmentBase):
     id: int = Field(..., description="Уникальный ID отправления")
     tracking_number: str = Field(..., description="Уникальный трек-номер отправления")
     status: int = Field(..., description="Текущий статус отправления (числовое значение)")
-    
+
     # Поля времени
-    estimated_delivery_date: Optional[datetime] = Field(None, description="Дата предполагаемой доставки")
+    estimated_delivery_date: Optional[date] = Field(None, description="Дата предполагаемой доставки")
     delivered_at: Optional[datetime] = Field(None, description="Дата фактической доставки")
+
+    # Связанные объекты пользователей (для сериализации)
+    sender: Optional[dict] = Field(None, description="Данные отправителя")
+    recipient: Optional[dict] = Field(None, description="Данные получателя")
 
     class Config:
         from_attributes = True

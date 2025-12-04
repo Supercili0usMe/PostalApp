@@ -37,6 +37,7 @@ const AppRouter = () => {
                 <Route index element={<Dashboard />} />
                 <Route path="offices" element={<OfficeList />} />
                 <Route path="shipments" element={<ShipmentList />} />
+                <Route path="shipments/office/:officeId" element={<ShipmentList />} />
                 <Route path="profile" element={<Profile />} />
 
                 <Route path="admin/dashboard" element={

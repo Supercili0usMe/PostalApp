@@ -1,5 +1,6 @@
 // frontend/src/pages/Level1_Offices/OfficeList.jsx
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { USER_ROLES } from '../../utils/constants';
 import { getOffices, deleteOffice } from '../../api/offices';
@@ -9,6 +10,7 @@ import OfficeFormModal from '../../components/Modals/OfficeFormModal';
 import ConfirmDeleteModal from '../../components/Modals/ConfirmDeleteModal';
 
 const OfficeList = () => {
+    const navigate = useNavigate();
     const { user, hasAccess } = useAuth();
     const [offices, setOffices] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -92,7 +94,9 @@ const OfficeList = () => {
             {/* Заголовок */}
             <div className="flex justify-between items-center mb-6">
                 <div>
-                    <h1 className="text-2xl font-semibold text-gray-800">Уровень 1: Почтовые отделения</h1>
+                    <h1 className="text-2xl font-semibold text-gray-800">
+                        {hasAccess(USER_ROLES.ADMIN) ? 'Почтовые отделения' : 'Почтовые отделения'}
+                    </h1>
                     <p className="text-gray-600 mt-1">
                         Просмотр и управление списком почтовых отделений
                     </p>
@@ -112,13 +116,12 @@ const OfficeList = () => {
                 )}
             </div>
 
-            {/* Информационное сообщение */}
-            <div className="p-4 border-l-4 border-blue-500 bg-blue-50 text-blue-700 rounded-lg mb-6">
-                <p>Доступно для всех аутентифицированных пользователей (Клиент, Сотрудник, Админ).</p>
-                {isAdmin && (
-                    <p className="mt-1 text-sm">Администраторы могут создавать, редактировать и удалять отделения.</p>
-                )}
-            </div>
+            {/* Информационное сообщение только для админов */}
+            {isAdmin && (
+                <div className="p-4 border-l-4 border-blue-500 bg-blue-50 text-blue-700 rounded-lg mb-6">
+                    <p>Администраторы могут создавать, редактировать и удалять отделения.</p>
+                </div>
+            )}
 
             {/* Ошибка */}
             {error && (
@@ -162,28 +165,39 @@ const OfficeList = () => {
                         <div key={office.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
                             <div className="flex justify-between items-start mb-3">
                                 <h3 className="font-semibold text-gray-900">{office.name}</h3>
-                                {isAdmin && (
-                                    <div className="flex space-x-1">
-                                        <button
-                                            onClick={() => setEditingOffice(office)}
-                                            className="text-blue-600 hover:text-blue-800 p-1"
-                                            title="Редактировать"
-                                        >
-                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                            </svg>
-                                        </button>
-                                        <button
-                                            onClick={() => setDeletingOffice(office)}
-                                            className="text-red-600 hover:text-red-800 p-1"
-                                            title="Удалить"
-                                        >
-                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                            </svg>
-                                        </button>
-                                    </div>
-                                )}
+                                <div className="flex space-x-1">
+                                    <button
+                                        onClick={() => navigate(`/shipments/office/${office.id}`)}
+                                        className="text-green-600 hover:text-green-800 p-1"
+                                        title="Показать отправления"
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                                        </svg>
+                                    </button>
+                                    {isAdmin && (
+                                        <>
+                                            <button
+                                                onClick={() => setEditingOffice(office)}
+                                                className="text-blue-600 hover:text-blue-800 p-1"
+                                                title="Редактировать"
+                                            >
+                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                </svg>
+                                            </button>
+                                            <button
+                                                onClick={() => setDeletingOffice(office)}
+                                                className="text-red-600 hover:text-red-800 p-1"
+                                                title="Удалить"
+                                            >
+                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
                             </div>
 
                             <div className="space-y-2 text-sm text-gray-600">
