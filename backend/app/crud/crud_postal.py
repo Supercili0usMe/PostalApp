@@ -59,6 +59,33 @@ class CRUDShipment(CRUDBase[Shipment, ShipmentCreate, ShipmentUpdate]):
     CRUD-операции для модели Shipment.
     """
 
+    async def get(self, db: AsyncSession, id: int) -> Shipment | None:
+        """
+        Получает посылку по ID, исключая удаленные.
+        """
+        from sqlalchemy import and_
+
+        stmt = select(self.model).where(
+            and_(
+                self.model.id == id,
+                self.model.deleted_at.is_(None)
+            )
+        )
+        result = await db.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def get_multi(
+        self, db: AsyncSession, *, skip: int = 0, limit: int = 100
+    ) -> list[Shipment]:
+        """
+        Получает список посылок с пагинацией, исключая удаленные.
+        """
+        stmt = select(self.model).where(
+            self.model.deleted_at.is_(None)
+        ).offset(skip).limit(limit)
+        result = await db.execute(stmt)
+        return result.scalars().all()
+
     async def create(self, db: AsyncSession, *, obj_in: ShipmentCreate) -> Shipment:
         """
         Создает новую посылку, автоматически генерируя номер отслеживания
@@ -93,11 +120,34 @@ class CRUDShipment(CRUDBase[Shipment, ShipmentCreate, ShipmentUpdate]):
         """
         stmt = (
             select(self.model)
-            .where(self.model.destination_office_id == office_id)
+            .where(
+                and_(
+                    self.model.destination_office_id == office_id,
+                    self.model.deleted_at.is_(None)  # Исключаем удаленные
+                )
+            )
             .offset(skip)
             .limit(limit)
         )
         result = await db.execute(stmt)
         return result.scalars().all()
+
+    async def remove(self, db: AsyncSession, *, id: int) -> Shipment:
+        """
+        Делает soft delete посылки вместо полного удаления.
+        """
+        from datetime import datetime
+
+        db_obj = await db.get(self.model, id)
+        if not db_obj:
+            raise ValueError("Посылка не найдена")
+
+        # Soft delete - устанавливаем deleted_at
+        db_obj.deleted_at = datetime.now()
+        db.add(db_obj)
+        await db.commit()
+        await db.refresh(db_obj)
+
+        return db_obj
 
 shipment = CRUDShipment(Shipment)

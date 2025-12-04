@@ -1,5 +1,6 @@
-from sqlalchemy import Boolean, String
+from sqlalchemy import Boolean, String, DateTime, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from datetime import datetime
 from typing import TYPE_CHECKING, List
 
 from app.db.base import Base
@@ -28,6 +29,9 @@ class User(Base):
 
     # Роль пользователя (0 - Client, 1 - Staff, 2 - Admin)
     role: Mapped[int] = mapped_column(default=0)
+
+    # Дата создания пользователя
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     # Связь с посылками, которые отправил пользователь
     # ИСПРАВЛЕНО: Явно указано условие объединения по sender_id

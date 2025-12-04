@@ -1,5 +1,5 @@
 from datetime import datetime, date
-from sqlalchemy import String, Integer, Float, ForeignKey, DateTime, Text
+from sqlalchemy import String, Integer, Float, ForeignKey, DateTime, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import TYPE_CHECKING, List
 
@@ -31,6 +31,9 @@ class PostOffice(Base):
 
     latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
     longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+
+    # Дата создания отделения
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     send_shipments: Mapped[List["Shipment"]] = relationship(
         back_populates="sender_office",
@@ -91,6 +94,13 @@ class Shipment(Base):
 
     # Дата фактической доставки
     delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    # Даты создания и обновления
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+    # Soft delete поле
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # Лог перемещений
     # tracking_log: Mapped[List["TrackingLog"]] = relationship(back_populates="shipment")
