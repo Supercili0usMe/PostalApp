@@ -27,10 +27,9 @@ async def read_all_shipments(
 ):
     """
     Получает полный список всех посылок с пагинацией. **Требуется Администратор.**
+    Исключает мягко удаленные посылки.
     """
-    stmt = select(Shipment).offset(skip).limit(limit)
-    result = await db.execute(stmt)
-    shipments = result.scalars().all()
+    shipments = await crud_shipment.get_multi(db, skip=skip, limit=limit)
 
     # Создаем список словарей для ответа, не модифицируя SQLAlchemy объекты
     response_data = []
@@ -89,17 +88,12 @@ async def read_shipments_at_destination_office(
     current_user: User = Depends(get_current_active_user)
 ):
     """
-    Получает список посылок, которые прибыли в отделение с указанным ID
-    (т.е. `destination_office_id` совпадает и статус `AT_OFFICE` (2) или `READY_TO_PICKUP` (3)).
+    Получает список посылок, которые прибыли в отделение с указанным ID.
+    Исключает мягко удаленные посылки.
     """
-    stmt = (
-        select(Shipment)
-        .where(Shipment.destination_office_id == office_id)
-        .offset(skip)
-        .limit(limit)
+    shipments = await crud_shipment.get_shipments_at_destination_office(
+        db, office_id=office_id, skip=skip, limit=limit
     )
-    result = await db.execute(stmt)
-    shipments = result.scalars().all()
 
     # Создаем список словарей для ответа, не модифицируя SQLAlchemy объекты
     response_data = []
@@ -157,10 +151,16 @@ async def read_user_shipments(
 ):
     """
     Получает список посылок, где текущий пользователь является отправителем или получателем.
+    Исключает мягко удаленные посылки.
     """
     stmt = (
         select(Shipment)
-        .where(or_(Shipment.sender_id == current_user.id, Shipment.recipient_id == current_user.id))
+        .where(
+            and_(
+                or_(Shipment.sender_id == current_user.id, Shipment.recipient_id == current_user.id),
+                Shipment.deleted_at.is_(None)  # Исключаем удаленные
+            )
+        )
         .offset(skip)
         .limit(limit)
     )
@@ -222,10 +222,9 @@ async def read_shipment_by_id(
 ):
     """
     Получает информацию об одной посылке по ее уникальному ID.
+    Исключает мягко удаленные посылки.
     """
-    stmt = select(Shipment).where(Shipment.id == shipment_id)
-    result = await db.execute(stmt)
-    shipment = result.scalar_one_or_none()
+    shipment = await crud_shipment.get(db, id=shipment_id)
     if not shipment:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
