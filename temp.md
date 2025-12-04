@@ -89,11 +89,7 @@ lab3/
 │   └── vite.config.js
 ├── alembic.ini
 ├── docker-compose.yaml
-├── lifetime.pdf
-├── main.py
 ├── pyproject.toml
 ├── README.md
-├── temp.md
-├── tree_md.py
 └── uv.lock
 ```

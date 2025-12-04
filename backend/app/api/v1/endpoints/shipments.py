@@ -15,13 +15,13 @@ router = APIRouter()
 # GET (Чтение) - Доступен АУТЕНТИФИЦИРОВАННЫМ пользователям
 # ----------------------------------------------------------------------
 
-@router.get("/", response_model=List[ShipmentResponse], summary="Получить список всех отправлений (Только для Админа)")
+@router.get("/", response_model=List[ShipmentResponse], summary="Получить список всех отправлений (Требуется: Аутентификация)")
 async def read_all_shipments(
     db: AsyncSession = Depends(get_db),
     skip: int = Query(0, ge=0),
     limit: int = Query(100, le=1000),
     # Ограничиваем доступ только администраторам
-    current_admin_user: User = Depends(get_current_superuser) 
+    current_user: User = Depends(get_current_active_user) 
 ):
     """
     Получает полный список всех отправлений с пагинацией. **Требуется Администратор.**
