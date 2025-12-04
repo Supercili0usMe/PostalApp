@@ -3,12 +3,14 @@
  * Использует директивы Tailwind для инъекции базовых стилей,
  * утилит и компонентов.
  */
+
+/* @import должен быть ПЕРВЫМ в CSS файле */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Дополнительные глобальные стили */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
 
 body {
     /* Применяем стили через Tailwind */

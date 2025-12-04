@@ -11,5 +11,10 @@ export default defineConfig({
     watch: {
         usePolling: true, // Часто необходимо для корректной работы hot-reload в Docker-volume
     }
+  },
+  // Настройка preview сервера для production
+  preview: {
+    host: '0.0.0.0',
+    port: 3000
   }
 });

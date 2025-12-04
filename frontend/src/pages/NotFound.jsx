@@ -1,19 +1,6 @@
-// frontend/src/pages/NotFound.jsx
 import React from 'react';
-// import { Link } from 'react-router-dom'; // Удален внешний импорт
-// import { PATHS } from '../utils/constants'; // Удален внешний импорт
-
-// Имитация констант PATHS для автономности
-const PATHS = {
-    HOME: '/', // Требуется только HOME для этой страницы
-};
-
-// Имитация компонента Link из react-router-dom, поскольку мы в одном файле
-const Link = ({ to, children, className }) => (
-    <a href="#" onClick={(e) => { e.preventDefault(); console.log(`Navigating to: ${to}`); }} className={className}>
-        {children}
-    </a>
-);
+import { Link } from 'react-router-dom';
+import { PATHS } from '../utils/constants';
 
 const NotFound = () => {
     return (

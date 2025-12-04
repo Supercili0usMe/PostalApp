@@ -1,26 +1,60 @@
-// frontend/src/pages/Admin/Dashboard.jsx
 import React from 'react';
+import { Package, MapPin, ChevronRight } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { USER_ROLES } from '../../utils/constants';
 
-// Добавляем константу USER_ROLES, чтобы сделать файл автономным и избежать ошибки ReferenceError
-const USER_ROLES = {
-    CLIENT: 0,
-    EMPLOYEE: 1,
-    ADMIN: 2,
-};
+const Card = ({ title, value, icon: Icon, colorClass }) => (
+    <div className={`bg-white p-6 rounded-2xl shadow-sm border-l-4 ${colorClass}`}>
+        <div className="flex items-center justify-between">
+            <div>
+                <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">{title}</p>
+                <p className="text-3xl font-extrabold text-gray-900 mt-1">{value}</p>
+            </div>
+            <div className="p-3 bg-gray-50 rounded-full">
+                <Icon className="w-6 h-6 text-gray-400" />
+            </div>
+        </div>
+    </div>
+);
 
-const AdminDashboard = () => {
+const Dashboard = () => {
+    const { user } = useAuth();
+    
+    const cardData = [
+        { title: 'Активные посылки', value: 14, icon: Package, colorClass: 'border-indigo-500' },
+        { title: 'В пути', value: 3, icon: ChevronRight, colorClass: 'border-yellow-500' },
+        { title: 'Ожидают выдачи', value: 1, icon: MapPin, colorClass: 'border-green-500' },
+    ];
+
+    if (user.role !== USER_ROLES.CLIENT) {
+        cardData.unshift({ title: 'Обработано за сегодня', value: 42, icon: Package, colorClass: 'border-blue-500' });
+    }
+
     return (
-        <div className="bg-white p-8 shadow-lg rounded-xl">
-            <h1 className="text-2xl font-semibold text-gray-800 mb-4">Уровень 3: Админ-панель</h1>
-            <p className="text-gray-600 mb-6">
-                Здесь будет главный дашборд администратора с управлением пользователями, ролями и системными настройками.
-            </p>
-            <div className="p-4 border-l-4 border-red-500 bg-red-50 text-red-700 rounded-lg">
-                {/* Теперь USER_ROLES определен */}
-                <p>Доступно только для Администраторов (Роль {USER_ROLES.ADMIN}).</p>
+        <div className="space-y-8">
+            {/* Статистика */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {cardData.map((data, index) => (
+                    <Card key={index} {...data} />
+                ))}
+            </div>
+
+            {/* Пример контента */}
+            <div className="bg-white p-6 rounded-2xl shadow-sm">
+                <h2 className="text-lg font-semibold text-gray-800 mb-4">Последние события</h2>
+                <div className="space-y-4">
+                    <div className="flex items-center p-4 bg-gray-50 rounded-lg">
+                        <div className="w-2 h-2 bg-green-500 rounded-full mr-3"></div>
+                        <span className="text-gray-600 text-sm">Посылка <span className="font-mono font-bold">#TRK987</span> прибыла в отделение Москва-42.</span>
+                    </div>
+                    <div className="flex items-center p-4 bg-gray-50 rounded-lg">
+                        <div className="w-2 h-2 bg-yellow-500 rounded-full mr-3"></div>
+                        <span className="text-gray-600 text-sm">Посылка <span className="font-mono font-bold">#TRK123</span> отправлена в сортировочный центр.</span>
+                    </div>
+                </div>
             </div>
         </div>
     );
 };
 
-export default AdminDashboard;
+export default Dashboard;

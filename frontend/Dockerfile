@@ -18,5 +18,11 @@ RUN npm install
 # Копируем весь остальной код приложения
 COPY . .
 
-# Команда по умолчанию, которая будет переопределена в docker-compose.yaml
-CMD ["npm", "run", "dev"]
+# Аргумент для определения режима запуска
+ARG NODE_ENV=production
+
+# Собираем приложение для production если NODE_ENV=production
+RUN if [ "$NODE_ENV" = "production" ]; then npm run build; fi
+
+# Команда по умолчанию зависит от NODE_ENV
+CMD if [ "$NODE_ENV" = "production" ]; then npm run preview; else npm run dev; fi

@@ -21,6 +21,10 @@ export const PATHS = {
     LOGIN: '/auth/login',
     REGISTER: '/auth/register',
 
+    // Основные маршруты
+    DASHBOARD: '/',
+    PROFILE: '/profile',
+
     // Уровень 1: Почтовые отделения (Доступно всем аутентифицированным)
     OFFICES: '/offices',
 

@@ -50,6 +50,11 @@ lab3/
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── frontend/
+│   ├── dist/
+│   │   ├── assets/
+│   │   │   ├── index-CnSNvMJm.css
+│   │   │   └── index-UQS-X1sI.js
+│   │   └── index.html
 │   ├── node_modules/
 │   ├── public/
 │   ├── src/
@@ -62,6 +67,7 @@ lab3/
 │   │   ├── assets/
 │   │   ├── components/
 │   │   │   ├── Layout/
+│   │   │   │   └── MainLayout.jsx
 │   │   │   ├── Modals/
 │   │   │   └── UI/
 │   │   ├── context/
@@ -83,13 +89,18 @@ lab3/
 │   │   ├── utils/
 │   │   │   └── constants.js
 │   │   ├── App.jsx
+│   │   ├── index.css
 │   │   └── main.jsx
 │   ├── Dockerfile
+│   ├── index.html
 │   ├── package.json
+│   ├── postcss.config.js
+│   ├── tailwind.config.js
 │   └── vite.config.js
 ├── alembic.ini
 ├── docker-compose.yaml
-├── pyproject.toml
+├── lifetime.pdf
 ├── README.md
-└── uv.lock
+├── temp.md
+└── tree_md.py
 ```

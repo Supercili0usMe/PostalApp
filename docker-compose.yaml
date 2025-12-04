@@ -55,8 +55,9 @@ services:
   frontend:
     build:
       context: ./frontend
+      args:
+        NODE_ENV: development
     container_name: postal_frontend
-    command: npm run dev
     ports:
       - "3000:3000"
     volumes:
