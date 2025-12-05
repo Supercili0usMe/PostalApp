@@ -119,7 +119,14 @@ const OfficeList = () => {
             {/* Информационное сообщение только для админов */}
             {isAdmin && (
                 <div className="p-4 border-l-4 border-blue-500 bg-blue-50 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded-lg mb-6">
-                    <p>Администраторы могут создавать, редактировать и удалять отделения.</p>
+                    <p>Администраторы могут создавать, редактировать и удалять отделения. Нажав на иконку посылки, вы увидите все посылки в выбранном отделении.</p>
+                </div>
+            )}
+
+            {/* Информационное сообщение для обычных пользователей */}
+            {!isAdmin && (
+                <div className="p-4 border-l-4 border-green-500 bg-green-50 dark:bg-green-900 text-green-700 dark:text-green-300 rounded-lg mb-6">
+                    <p>Нажав на иконку посылки в карточке отделения, вы сможете просмотреть список ваших посылок, ожидающих выдачи в выбранном отделении.</p>
                 </div>
             )}
 
@@ -166,17 +173,15 @@ const OfficeList = () => {
                             <div className="flex justify-between items-start mb-3">
                                 <h3 className="font-semibold text-gray-900 dark:text-gray-100">{office.name}</h3>
                                 <div className="flex space-x-1">
-                                    {isAdmin && (
                                     <button
                                         onClick={() => navigate(`/shipments/office/${office.id}`)}
                                         className="text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-300 p-1"
-                                        title="Показать посылки"
+                                        title={isAdmin ? "Показать все посылки" : "Показать мои посылки"}
                                     >
                                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                                         </svg>
                                     </button>
-                                    )}
                                     {isAdmin && (
                                         <>
                                             <button

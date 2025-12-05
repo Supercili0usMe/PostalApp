@@ -1,5 +1,6 @@
 from pydantic import BaseModel, EmailStr, Field
 from typing import Optional
+from datetime import datetime
 
 # Базовая схема, содержит общие поля
 class UserBase(BaseModel):
@@ -25,6 +26,7 @@ class UserUpdate(UserBase):
 # Схема для ответа API
 class UserResponse(UserBase):
     id: int = Field(..., description="Уникальный ID пользователя")
+    created_at: Optional[datetime] = Field(None, description="Дата создания аккаунта")
 
     class Config:
         from_attributes = True
