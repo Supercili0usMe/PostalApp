@@ -3,6 +3,7 @@ import { Package, MapPin, ChevronRight, Users, Building, TrendingUp } from 'luci
 import { useAuth } from '../../context/AuthContext';
 import { USER_ROLES } from '../../utils/constants';
 import { getSystemStats, getRecentEvents } from '../../api/admin';
+import { getUserStats, getUserRecentEvents } from '../../api/dashboard';
 
 const Card = ({ title, value, icon: Icon, colorClass }) => (
     <div className={`bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border-l-4 ${colorClass}`}>
@@ -77,28 +78,51 @@ const Dashboard = () => {
         const loadData = async () => {
             try {
                 setLoading(true);
-                // Загружаем статистику и события параллельно
-                const [statsData, eventsData] = await Promise.all([
-                    getSystemStats(),
-                    getRecentEvents(10)
-                ]);
+
+                // Выбираем какие данные загружать в зависимости от роли пользователя
+                let statsData, eventsData;
+
+                if (user.role === USER_ROLES.ADMIN || user.role === USER_ROLES.EMPLOYEE) {
+                    // Для администраторов и сотрудников - системная статистика
+                    [statsData, eventsData] = await Promise.all([
+                        getSystemStats(),
+                        getRecentEvents(10)
+                    ]);
+                } else {
+                    // Для обычных пользователей - их личная статистика
+                    [statsData, eventsData] = await Promise.all([
+                        getUserStats(),
+                        getUserRecentEvents(10)
+                    ]);
+                }
+
                 setStats(statsData);
                 setEvents(eventsData);
                 setError(null);
             } catch (err) {
                 console.error('Failed to load data:', err);
                 setError('Не удалось загрузить данные');
+
                 // Устанавливаем значения по умолчанию в случае ошибки
-                setStats({
-                    total_shipments: 0,
-                    active_shipments: 0,
-                    in_transit_shipments: 0,
-                    ready_for_pickup_shipments: 0,
-                    canceled_shipments: 0,
-                    total_users: 0,
-                    total_offices: 0,
-                    delivered: 0
-                });
+                if (user.role === USER_ROLES.ADMIN || user.role === USER_ROLES.EMPLOYEE) {
+                    setStats({
+                        total_shipments: 0,
+                        active_shipments: 0,
+                        in_transit_shipments: 0,
+                        ready_for_pickup_shipments: 0,
+                        canceled_shipments: 0,
+                        total_users: 0,
+                        total_offices: 0,
+                        delivered: 0
+                    });
+                } else {
+                    setStats({
+                        active_shipments: 0,
+                        in_transit_shipments: 0,
+                        ready_for_pickup_shipments: 0,
+                        canceled_shipments: 0
+                    });
+                }
                 setEvents([]);
             } finally {
                 setLoading(false);
@@ -106,21 +130,33 @@ const Dashboard = () => {
         };
 
         loadData();
-    }, []);
+    }, [user.role]);
 
     const getCardData = () => {
         if (!stats) return [];
 
-        const cardData = [
-            { title: 'Активные посылки', value: stats.active_shipments, icon: Package, colorClass: 'border-indigo-500' },
-            { title: 'В пути', value: stats.in_transit_shipments, icon: ChevronRight, colorClass: 'border-yellow-500' },
-            { title: 'Ожидают выдачи', value: stats.ready_for_pickup_shipments, icon: MapPin, colorClass: 'border-green-500' },
-            { title: 'Отменённые', value: stats.canceled_shipments, icon: Package, colorClass: 'border-red-500' },
-            { title: 'Пользователи', value: stats.total_users, icon: Users, colorClass: 'border-purple-500' },
-            { title: 'Отделения', value: stats.total_offices, icon: Building, colorClass: 'border-teal-500' },
-        ];
+        let cardData = [];
 
-        if (user.role !== USER_ROLES.CLIENT) {
+        if (user.role === USER_ROLES.CLIENT) {
+            // Для обычных пользователей показываем их личную статистику
+            cardData = [
+                { title: 'Активные посылки', value: stats.active_shipments, icon: Package, colorClass: 'border-indigo-500' },
+                { title: 'В пути', value: stats.in_transit_shipments, icon: ChevronRight, colorClass: 'border-yellow-500' },
+                { title: 'Ожидают выдачи', value: stats.ready_for_pickup_shipments, icon: MapPin, colorClass: 'border-green-500' },
+                { title: 'Отменённые', value: stats.canceled_shipments, icon: Package, colorClass: 'border-red-500' },
+            ];
+        } else {
+            // Для администраторов и сотрудников показываем системную статистику
+            cardData = [
+                { title: 'Активные посылки', value: stats.active_shipments, icon: Package, colorClass: 'border-indigo-500' },
+                { title: 'В пути', value: stats.in_transit_shipments, icon: ChevronRight, colorClass: 'border-yellow-500' },
+                { title: 'Ожидают выдачи', value: stats.ready_for_pickup_shipments, icon: MapPin, colorClass: 'border-green-500' },
+                { title: 'Отменённые', value: stats.canceled_shipments, icon: Package, colorClass: 'border-red-500' },
+                { title: 'Пользователи', value: stats.total_users, icon: Users, colorClass: 'border-purple-500' },
+                { title: 'Отделения', value: stats.total_offices, icon: Building, colorClass: 'border-teal-500' },
+            ];
+
+            // Добавляем дополнительные карточки для админов
             cardData.unshift(
                 { title: 'Все посылки', value: stats.total_shipments, icon: TrendingUp, colorClass: 'border-blue-500' },
                 { title: 'Доставлено', value: stats.delivered, icon: Package, colorClass: 'border-green-600' }
@@ -161,7 +197,10 @@ const Dashboard = () => {
                     Добро пожаловать, {user?.fullName || user?.email}!
                 </h1>
                 <p className="text-gray-600 dark:text-gray-400">
-                    Здесь вы можете отслеживать статус ваших посылок и управлять вашими отправлениями.
+                    {user?.role === USER_ROLES.CLIENT
+                        ? 'Здесь вы можете отслеживать статус ваших посылок и управлять вашими отправлениями.'
+                        : 'Здесь вы можете отслеживать общую статистику системы и управлять отправлениями.'
+                    }
                 </p>
             </div>
 
@@ -184,8 +223,8 @@ const Dashboard = () => {
                 <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 p-6 rounded-2xl">
                     <h2 className="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-2">Для клиентов</h2>
                     <p className="text-blue-700 dark:text-blue-300">
-                        В разделе "Мои посылки" вы можете отслеживать статус ваших отправлений,
-                        создавать новые посылки и просматривать историю доставок.
+                        В разделе "Мои посылки" вы можете отслеживать статус ваших отправлений
+                        просматривать историю доставок и управлять вашими посылками.
                     </p>
                 </div>
             )}
@@ -212,7 +251,9 @@ const Dashboard = () => {
 
             {/* Недавние действия */}
             <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm">
-                <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">Недавние действия</h2>
+                <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">
+                    {user?.role === USER_ROLES.CLIENT ? 'Недавние действия' : 'Последние события системы'}
+                </h2>
                 <div className="space-y-4">
                     {events.length > 0 ? (
                         events.map((event) => (

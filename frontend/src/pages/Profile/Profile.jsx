@@ -102,14 +102,18 @@ const Profile = () => {
             }
 
             // Если пользователь админ и изменил роль, обновляем через админский API
-            if (user.role === USER_ROLES.ADMIN && formData.role !== user.role) {
-                await updateUser(user.id, { ...updateData, role: formData.role });
+            if (currentUser?.role === USER_ROLES.ADMIN && formData.role !== currentUser.role) {
+                const userId = parseInt(currentUser.id);
+                if (isNaN(userId)) {
+                    throw new Error('Некорректный ID пользователя');
+                }
+                await updateUser(userId, { ...updateData, role: formData.role });
             } else {
                 await updateCurrentUser(updateData);
             }
 
             // Обновляем данные в контексте аутентификации
-            updateUser({
+            updateAuthUser({
                 email: formData.email,
                 full_name: formData.full_name,
                 role: currentUser?.role === USER_ROLES.ADMIN ? formData.role : currentUser?.role

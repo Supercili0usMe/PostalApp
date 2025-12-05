@@ -171,7 +171,7 @@ const ShipmentList = () => {
             <div className="bg-white dark:bg-gray-800 p-8 shadow-lg rounded-xl">
                 <div className="flex items-center justify-center py-12">
                     <LoadingSpinner size="lg" />
-                    <span className="ml-3 text-gray-600 dark:text-gray-300">
+                    <span className="ml-3 text-gray-600 dark:text-gray-400">
                         {officeLoading ? 'Загрузка данных отделения...' : 'Загрузка посылок...'}
                     </span>
                 </div>
@@ -194,7 +194,7 @@ const ShipmentList = () => {
                                 : 'Мои посылки'
                         }
                     </h1>
-                    <p className="text-gray-600 mt-1">
+                    <p className="text-gray-600 dark:text-gray-400 mt-1">
                         {officeId
                             ? hasAccess(USER_ROLES.ADMIN)
                                 ? `Просмотр всех посылок, готовых к выдаче в отделении ${office?.city || ''}`
@@ -263,8 +263,8 @@ const ShipmentList = () => {
                     <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                     </svg>
-                    <h3 className="mt-2 text-sm font-medium text-gray-900">Нет посылок</h3>
-                    <p className="mt-1 text-sm text-gray-500">
+                    <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">Нет посылок</h3>
+                    <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                         {searchTerm
                             ? 'По вашему запросу ничего не найдено.'
                             : officeId
@@ -361,7 +361,7 @@ const ShipmentList = () => {
 
             {/* Статистика */}
             <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
-                <p className="text-sm text-gray-600 dark:text-gray-300">
+                <p className="text-sm text-gray-600 dark:text-gray-400">
                     Показано {filteredShipments.length} из {shipments.length} посылок
                     {searchTerm && ` (поиск: "${searchTerm}")`}
                 </p>

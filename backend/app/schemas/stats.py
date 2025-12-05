@@ -27,3 +27,20 @@ class StatsResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class UserStatsResponse(BaseModel):
+    """
+    Схема для ответа со статистикой пользователя.
+    Содержит метрики посылок конкретного пользователя.
+    """
+
+    # Активные посылки пользователя
+    active_shipments: int = Field(..., description="Количество активных посылок пользователя (без статуса 'Отменено' и 'Доставлено')")
+
+    # Статистика по статусам
+    in_transit_shipments: int = Field(..., description="Количество посылок пользователя в пути")
+    ready_for_pickup_shipments: int = Field(..., description="Количество посылок пользователя, ожидающих выдачи")
+    canceled_shipments: int = Field(..., description="Количество отменённых посылок пользователя")
+
+    class Config:
+        from_attributes = True

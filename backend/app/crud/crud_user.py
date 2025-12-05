@@ -68,5 +68,26 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         result = await db.execute(stmt)
         return result.scalars().all()
 
+    async def update(self, db: AsyncSession, *, db_obj: User, obj_in: UserUpdate | dict) -> User:
+        """
+        Обновляет пользователя с правильной обработкой пароля.
+
+        Пароль хешируется перед обновлением в базе данных.
+        """
+        # Преобразуем входные данные в словарь
+        if isinstance(obj_in, dict):
+            update_data = obj_in
+        else:
+            update_data = obj_in.model_dump(exclude_unset=True)
+
+        # Если передан пароль, хешируем его
+        if "password" in update_data:
+            from app.core import get_password_hash
+            password = update_data.pop("password")
+            update_data["hashed_password"] = get_password_hash(password)
+
+        # Используем метод update из базового класса
+        return await super().update(db, db_obj=db_obj, obj_in=update_data)
+
 # Экземпляр CRUD класса для удобного импорта
 user = CRUDUser(User)
