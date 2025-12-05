@@ -54,12 +54,12 @@ const Modal = ({
                 ></div>
 
                 {/* Modal */}
-                <div className={`inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle ${sizeClasses[size]} w-full`}>
+                <div className={`inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle ${sizeClasses[size]} w-full`}>
                     {/* Header */}
                     {(title || showCloseButton) && (
                         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
                             {title && (
-                                <h3 className="text-lg font-medium text-gray-900">
+                                <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100">
                                     {title}
                                 </h3>
                             )}

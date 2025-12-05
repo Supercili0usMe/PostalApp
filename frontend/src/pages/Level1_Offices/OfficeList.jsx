@@ -80,24 +80,24 @@ const OfficeList = () => {
 
     if (loading) {
         return (
-            <div className="bg-white p-8 shadow-lg rounded-xl">
+            <div className="bg-white dark:bg-gray-800 p-8 shadow-lg rounded-xl">
                 <div className="flex items-center justify-center py-12">
                     <LoadingSpinner size="lg" />
-                    <span className="ml-3 text-gray-600">Загрузка отделений...</span>
+                    <span className="ml-3 text-gray-600 dark:text-gray-300">Загрузка отделений...</span>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="bg-white p-8 shadow-lg rounded-xl">
+        <div className="bg-white dark:bg-gray-800 p-8 shadow-lg rounded-xl">
             {/* Заголовок */}
             <div className="flex justify-between items-center mb-6">
                 <div>
-                    <h1 className="text-2xl font-semibold text-gray-800">
+                    <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
                         {hasAccess(USER_ROLES.ADMIN) ? 'Почтовые отделения' : 'Почтовые отделения'}
                     </h1>
-                    <p className="text-gray-600 mt-1">
+                    <p className="text-gray-600 dark:text-gray-300 mt-1">
                         Просмотр и управление списком почтовых отделений
                     </p>
                 </div>
@@ -118,7 +118,7 @@ const OfficeList = () => {
 
             {/* Информационное сообщение только для админов */}
             {isAdmin && (
-                <div className="p-4 border-l-4 border-blue-500 bg-blue-50 text-blue-700 rounded-lg mb-6">
+                <div className="p-4 border-l-4 border-blue-500 bg-blue-50 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded-lg mb-6">
                     <p>Администраторы могут создавать, редактировать и удалять отделения.</p>
                 </div>
             )}
@@ -137,7 +137,7 @@ const OfficeList = () => {
                     placeholder="Поиск по названию, городу или адресу..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                 />
             </div>
 
@@ -147,7 +147,7 @@ const OfficeList = () => {
                     <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
-                    <h3 className="mt-2 text-sm font-medium text-gray-900">Нет отделений</h3>
+                    <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">Нет отделений</h3>
                     <p className="mt-1 text-sm text-gray-500">
                         {searchTerm ? 'По вашему запросу ничего не найдено.' : 'Список отделений пуст.'}
                     </p>
@@ -162,14 +162,14 @@ const OfficeList = () => {
             ) : (
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {filteredOffices.map((office) => (
-                        <div key={office.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <div key={office.id} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow bg-white dark:bg-gray-800">
                             <div className="flex justify-between items-start mb-3">
-                                <h3 className="font-semibold text-gray-900">{office.name}</h3>
+                                <h3 className="font-semibold text-gray-900 dark:text-gray-100">{office.name}</h3>
                                 <div className="flex space-x-1">
                                     {isAdmin && (
                                     <button
                                         onClick={() => navigate(`/shipments/office/${office.id}`)}
-                                        className="text-green-600 hover:text-green-800 p-1"
+                                        className="text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-300 p-1"
                                         title="Показать посылки"
                                     >
                                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -181,7 +181,7 @@ const OfficeList = () => {
                                         <>
                                             <button
                                                 onClick={() => setEditingOffice(office)}
-                                                className="text-blue-600 hover:text-blue-800 p-1"
+                                                className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 p-1"
                                                 title="Редактировать"
                                             >
                                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -190,7 +190,7 @@ const OfficeList = () => {
                                             </button>
                                             <button
                                                 onClick={() => setDeletingOffice(office)}
-                                                className="text-red-600 hover:text-red-800 p-1"
+                                                className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 p-1"
                                                 title="Удалить"
                                             >
                                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -202,11 +202,11 @@ const OfficeList = () => {
                                 </div>
                             </div>
 
-                            <div className="space-y-2 text-sm text-gray-600">
-                                <p><span className="font-medium">Город:</span> {office.city}</p>
-                                <p><span className="font-medium">Адрес:</span> {office.address}</p>
+                            <div className="space-y-2 text-sm text-gray-600 dark:text-gray-300">
+                                <p><span className="font-medium text-gray-700 dark:text-gray-300">Город:</span> <span className="text-gray-900 dark:text-gray-100">{office.city}</span></p>
+                                <p><span className="font-medium text-gray-700 dark:text-gray-300">Адрес:</span> <span className="text-gray-900 dark:text-gray-100">{office.address}</span></p>
                                 {(office.latitude && office.longitude) && (
-                                    <p><span className="font-medium">Координаты:</span> {office.latitude}°, {office.longitude}°</p>
+                                    <p><span className="font-medium text-gray-700 dark:text-gray-300">Координаты:</span> <span className="text-gray-900 dark:text-gray-100">{office.latitude}°, {office.longitude}°</span></p>
                                 )}
                             </div>
                         </div>
@@ -216,7 +216,7 @@ const OfficeList = () => {
 
             {/* Статистика */}
             <div className="mt-6 pt-4 border-t border-gray-200">
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-gray-600 dark:text-gray-300">
                     Показано {filteredOffices.length} из {offices.length} отделений
                     {searchTerm && ` (поиск: "${searchTerm}")`}
                 </p>

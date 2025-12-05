@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db, get_current_active_user, get_current_superuser
 from app.crud.crud_user import user as crud_user
-from app.schemas.user import UserResponse
+from app.schemas.user import UserResponse, UserUpdate
 from app.models.user import User
 
 router = APIRouter()
@@ -54,4 +54,26 @@ async def read_user_by_id(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Пользователь не найден"
         )
+    return user
+
+@router.put("/me", response_model=UserResponse, summary="Обновить профиль текущего пользователя")
+async def update_current_user(
+    user_in: UserUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    Обновляет профиль текущего аутентифицированного пользователя.
+    Можно обновить: email, полное имя, пароль.
+    """
+    # Если обновляется email, проверяем уникальность
+    if user_in.email and user_in.email != current_user.email:
+        existing_user = await crud_user.get_by_email(db, email=user_in.email)
+        if existing_user:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Пользователь с таким email уже существует"
+            )
+
+    user = await crud_user.update(db, db_obj=current_user, obj_in=user_in)
     return user

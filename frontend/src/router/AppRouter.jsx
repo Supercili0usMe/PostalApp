@@ -11,16 +11,13 @@ import Login from '../pages/Auth/Login';
 import Register from '../pages/Auth/Register';
 import OfficeList from '../pages/Level1_Offices/OfficeList';
 import ShipmentList from '../pages/Level2_Shipments/ShipmentList';
-import AdminDashboard from '../pages/Admin/Dashboard';
+import Dashboard from '../pages/Dashboard/Dashboard';
+import AdminPanel from '../pages/Admin/AdminPanel';
+import Profile from '../pages/Profile/Profile';
 import NotFound from '../pages/NotFound';
 
 // Wrappers
 import PrivateRoute from './PrivateRoute';
-
-// Заглушка для Профиля (если файла нет)
-const Profile = () => <div className="p-8 bg-white rounded-xl shadow"><h1>Профиль пользователя</h1></div>;
-
-const Dashboard = AdminDashboard;
 
 const AppRouter = () => {
     const { isAuthenticated, loading } = useAuth();
@@ -74,7 +71,7 @@ const AppRouter = () => {
 
                 <Route path="admin/dashboard" element={
                     <PrivateRoute requiredRole={USER_ROLES.ADMIN}>
-                        <AdminDashboard />
+                        <AdminPanel />
                     </PrivateRoute>
                 } />
 

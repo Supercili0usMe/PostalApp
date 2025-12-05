@@ -143,6 +143,13 @@ export const AuthProvider = ({ children }) => {
         return user.role >= requiredRole;
     };
 
+    // Функция для обновления данных пользователя
+    const updateUser = (userData) => {
+        const updatedUser = { ...user, ...userData };
+        setUser(updatedUser);
+        localStorage.setItem('user_data', JSON.stringify(updatedUser));
+    };
+
     // Функция для проверки валидности токена (для использования в компонентах)
     const isTokenValid = () => {
         const token = localStorage.getItem('access_token');
@@ -155,6 +162,7 @@ export const AuthProvider = ({ children }) => {
         isAuthenticated: !!user,
         login,
         logout,
+        updateUser,
         hasAccess,
         isTokenValid,
     }), [user, loading]);

@@ -13,12 +13,12 @@ import ConfirmDeleteModal from '../../components/Modals/ConfirmDeleteModal';
 
 // Статусы посылок
 const SHIPMENT_STATUSES = {
-    0: { label: 'Зарегистрировано', color: 'bg-gray-100 text-gray-800' },
-    1: { label: 'В пути', color: 'bg-blue-100 text-blue-800' },
-    2: { label: 'В отделении', color: 'bg-yellow-100 text-yellow-800' },
-    3: { label: 'Готово к выдаче', color: 'bg-green-100 text-green-800' },
-    4: { label: 'Доставлено', color: 'bg-green-100 text-green-800' },
-    5: { label: 'Отменено', color: 'bg-red-100 text-red-800' }
+    0: { label: 'Зарегистрировано', color: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200' },
+    1: { label: 'В пути', color: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' },
+    2: { label: 'В отделении', color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' },
+    3: { label: 'Готово к выдаче', color: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' },
+    4: { label: 'Доставлено', color: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' },
+    5: { label: 'Отменено', color: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' }
 };
 
 const ShipmentList = () => {
@@ -168,10 +168,10 @@ const ShipmentList = () => {
 
     if (loading || officeLoading || userLoading) {
         return (
-            <div className="bg-white p-8 shadow-lg rounded-xl">
+            <div className="bg-white dark:bg-gray-800 p-8 shadow-lg rounded-xl">
                 <div className="flex items-center justify-center py-12">
                     <LoadingSpinner size="lg" />
-                    <span className="ml-3 text-gray-600">
+                    <span className="ml-3 text-gray-600 dark:text-gray-300">
                         {officeLoading ? 'Загрузка данных отделения...' : 'Загрузка посылок...'}
                     </span>
                 </div>
@@ -180,11 +180,11 @@ const ShipmentList = () => {
     }
 
     return (
-        <div className="bg-white p-8 shadow-lg rounded-xl">
+        <div className="bg-white dark:bg-gray-800 p-8 shadow-lg rounded-xl">
             {/* Заголовок */}
             <div className="flex justify-between items-center mb-6">
                 <div>
-                    <h1 className="text-2xl font-semibold text-gray-800">
+                    <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
                         {officeId
                             ? hasAccess(USER_ROLES.ADMIN)
                                 ? `Посылки отделения: ${office?.name || 'Загрузка...'}`
@@ -234,7 +234,7 @@ const ShipmentList = () => {
 
             {/* Информационное сообщение только для админов */}
             {isAdmin && (
-                <div className="p-4 border-l-4 border-blue-500 bg-blue-50 text-blue-700 rounded-lg mb-6">
+                <div className="p-4 border-l-4 border-blue-500 bg-blue-50 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded-lg mb-6">
                     <p>Администраторы могут создавать, редактировать и удалять посылки.</p>
                 </div>
             )}
@@ -253,7 +253,7 @@ const ShipmentList = () => {
                     placeholder="Поиск по трек-номеру или описанию..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                 />
             </div>
 
@@ -285,10 +285,10 @@ const ShipmentList = () => {
             ) : (
                 <div className="space-y-4">
                     {filteredShipments.map((shipment) => (
-                        <div key={shipment.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <div key={shipment.id} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow bg-white dark:bg-gray-800">
                             <div className="flex justify-between items-start mb-3">
                                 <div className="flex items-center space-x-3">
-                                    <h3 className="font-semibold text-gray-900">
+                                    <h3 className="font-semibold text-gray-900 dark:text-gray-100">
                                         #{shipment.tracking_number}
                                     </h3>
                                     <span className={`px-2 py-1 text-xs font-medium rounded-full ${SHIPMENT_STATUSES[shipment.status]?.color || 'bg-gray-100 text-gray-800'}`}>
@@ -300,7 +300,7 @@ const ShipmentList = () => {
                                     <div className="flex space-x-1">
                                         <button
                                             onClick={() => setEditingShipment(shipment)}
-                                            className="text-blue-600 hover:text-blue-800 p-1"
+                                            className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 p-1"
                                             title="Редактировать"
                                         >
                                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -309,7 +309,7 @@ const ShipmentList = () => {
                                         </button>
                                         <button
                                             onClick={() => setDeletingShipment(shipment)}
-                                            className="text-red-600 hover:text-red-800 p-1"
+                                            className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 p-1"
                                             title="Удалить"
                                         >
                                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -322,36 +322,36 @@ const ShipmentList = () => {
 
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                                 <div>
-                                    <p className="font-medium text-gray-700">Отправитель:</p>
-                                    <p className="text-gray-600">
+                                    <p className="font-medium text-gray-700 dark:text-gray-300">Отправитель:</p>
+                                    <p className="text-gray-600 dark:text-gray-300">
                                         {shipment.sender?.email ||
                                          (shipment.sender_id ? `ID: ${shipment.sender_id}` : 'Не указан')}
                                     </p>
                                 </div>
 
                                 <div>
-                                    <p className="font-medium text-gray-700">Получатель:</p>
-                                    <p className="text-gray-600">
+                                    <p className="font-medium text-gray-700 dark:text-gray-300">Получатель:</p>
+                                    <p className="text-gray-600 dark:text-gray-300">
                                         {shipment.recipient?.email ||
                                          (shipment.recipient_id ? `ID: ${shipment.recipient_id}` : 'Не указан')}
                                     </p>
                                 </div>
 
                                 <div>
-                                    <p className="font-medium text-gray-700">Вес:</p>
-                                    <p className="text-gray-600">{shipment.weight_kg} кг</p>
+                                    <p className="font-medium text-gray-700 dark:text-gray-300">Вес:</p>
+                                    <p className="text-gray-600 dark:text-gray-300">{shipment.weight_kg} кг</p>
                                 </div>
 
                                 <div>
-                                    <p className="font-medium text-gray-700">Дата доставки:</p>
-                                    <p className="text-gray-600">{formatDate(shipment.estimated_delivery_date)}</p>
+                                    <p className="font-medium text-gray-700 dark:text-gray-300">Дата доставки:</p>
+                                    <p className="text-gray-600 dark:text-gray-300">{formatDate(shipment.estimated_delivery_date)}</p>
                                 </div>
                             </div>
 
                             {shipment.description && (
-                                <div className="mt-3 pt-3 border-t border-gray-100">
-                                    <p className="font-medium text-gray-700 text-sm">Описание:</p>
-                                    <p className="text-gray-600 text-sm mt-1">{shipment.description}</p>
+                                <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-600">
+                                    <p className="font-medium text-gray-700 dark:text-gray-300 text-sm">Описание:</p>
+                                    <p className="text-gray-600 dark:text-gray-300 text-sm mt-1">{shipment.description}</p>
                                 </div>
                             )}
                         </div>
@@ -360,8 +360,8 @@ const ShipmentList = () => {
             )}
 
             {/* Статистика */}
-            <div className="mt-6 pt-4 border-t border-gray-200">
-                <p className="text-sm text-gray-600">
+            <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                <p className="text-sm text-gray-600 dark:text-gray-300">
                     Показано {filteredShipments.length} из {shipments.length} посылок
                     {searchTerm && ` (поиск: "${searchTerm}")`}
                 </p>

@@ -30,7 +30,7 @@ const ConfirmDeleteModal = ({ isOpen, onClose, onConfirm, title, message, loadin
                     </svg>
                 </div>
 
-                <p className="text-gray-700 mb-6">
+                <p className="text-gray-700 dark:text-gray-300 mb-6">
                     {message || 'Вы уверены, что хотите удалить этот элемент? Это действие нельзя отменить.'}
                 </p>
 

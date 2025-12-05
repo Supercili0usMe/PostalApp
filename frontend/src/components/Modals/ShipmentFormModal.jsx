@@ -233,15 +233,15 @@ const ShipmentFormModal = ({ isOpen, onClose, shipment, officeId, onSuccess }) =
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                             Отправитель <span className="text-red-500">*</span>
                         </label>
                         <select
                             name="sender_id"
                             value={formData.sender_id}
                             onChange={handleInputChange}
-                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                                errors.sender_id ? 'border-red-300' : 'border-gray-300'
+                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 ${
+                                errors.sender_id ? 'border-red-300' : 'border-gray-300 dark:border-gray-600'
                             }`}
                             required
                             disabled={usersLoading}
@@ -261,15 +261,15 @@ const ShipmentFormModal = ({ isOpen, onClose, shipment, officeId, onSuccess }) =
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                             Получатель <span className="text-red-500">*</span>
                         </label>
                         <select
                             name="recipient_id"
                             value={formData.recipient_id}
                             onChange={handleInputChange}
-                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                                errors.recipient_id ? 'border-red-300' : 'border-gray-300'
+                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 ${
+                                errors.recipient_id ? 'border-red-300' : 'border-gray-300 dark:border-gray-600'
                             }`}
                             required
                             disabled={usersLoading}
@@ -291,15 +291,15 @@ const ShipmentFormModal = ({ isOpen, onClose, shipment, officeId, onSuccess }) =
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                             Отделение посылки <span className="text-red-500">*</span>
                         </label>
                         <select
                             name="origin_office_id"
                             value={formData.origin_office_id}
                             onChange={handleInputChange}
-                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                                errors.origin_office_id ? 'border-red-300' : 'border-gray-300'
+                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 ${
+                                errors.origin_office_id ? 'border-red-300' : 'border-gray-300 dark:border-gray-600'
                             }`}
                             required
                             disabled={officesLoading}
@@ -319,15 +319,15 @@ const ShipmentFormModal = ({ isOpen, onClose, shipment, officeId, onSuccess }) =
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                             Отделение назначения <span className="text-red-500">*</span>
                         </label>
                         <select
                             name="destination_office_id"
                             value={formData.destination_office_id}
                             onChange={handleInputChange}
-                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                                errors.destination_office_id ? 'border-red-300' : 'border-gray-300'
+                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 ${
+                                errors.destination_office_id ? 'border-red-300' : 'border-gray-300 dark:border-gray-600'
                             }`}
                             required
                             disabled={officesLoading}
@@ -374,15 +374,15 @@ const ShipmentFormModal = ({ isOpen, onClose, shipment, officeId, onSuccess }) =
 
                 {isEditing && (
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                             Статус
                         </label>
                         <select
                             name="status"
                             value={formData.status}
                             onChange={handleInputChange}
-                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                                errors.status ? 'border-red-300' : 'border-gray-300'
+                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 ${
+                                errors.status ? 'border-red-300' : 'border-gray-300 dark:border-gray-600'
                             }`}
                         >
                             {Object.entries(SHIPMENT_STATUSES).map(([value, label]) => (

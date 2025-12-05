@@ -5,14 +5,14 @@ import { USER_ROLES } from '../../utils/constants';
 import { getSystemStats, getRecentEvents } from '../../api/admin';
 
 const Card = ({ title, value, icon: Icon, colorClass }) => (
-    <div className={`bg-white p-6 rounded-2xl shadow-sm border-l-4 ${colorClass}`}>
+    <div className={`bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border-l-4 ${colorClass}`}>
         <div className="flex items-center justify-between">
             <div>
-                <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">{title}</p>
-                <p className="text-3xl font-extrabold text-gray-900 mt-1">{value}</p>
+                <p className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{title}</p>
+                <p className="text-3xl font-extrabold text-gray-900 dark:text-gray-100 mt-1">{value}</p>
             </div>
-            <div className="p-3 bg-gray-50 rounded-full">
-                <Icon className="w-6 h-6 text-gray-400" />
+            <div className="p-3 bg-gray-50 dark:bg-gray-700 rounded-full">
+                <Icon className="w-6 h-6 text-gray-400 dark:text-gray-500" />
             </div>
         </div>
     </div>
@@ -49,10 +49,10 @@ const EventItem = ({ event }) => {
     };
 
     return (
-        <div className="flex items-center p-4 bg-gray-50 rounded-lg">
+        <div className="flex items-center p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
             <div className={`w-2 h-2 ${getColorClass(event.color)} rounded-full mr-3`}></div>
             <div className="flex-1">
-                <span className="text-gray-600 text-sm">
+                <span className="text-gray-600 dark:text-gray-300 text-sm">
                     {event.description}
                     {event.tracking_number && (
                         <span className="font-mono font-bold ml-1">#{event.tracking_number}</span>
@@ -155,6 +155,16 @@ const Dashboard = () => {
 
     return (
         <div className="space-y-8">
+            {/* Приветствие */}
+            <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm">
+                <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+                    Добро пожаловать, {user?.fullName || user?.email}!
+                </h1>
+                <p className="text-gray-600 dark:text-gray-400">
+                    Здесь вы можете отслеживать статус ваших посылок и управлять вашими отправлениями.
+                </p>
+            </div>
+
             {/* Ошибка */}
             {error && (
                 <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
@@ -169,9 +179,40 @@ const Dashboard = () => {
                 ))}
             </div>
 
-            {/* Последние события */}
-            <div className="bg-white p-6 rounded-2xl shadow-sm">
-                <h2 className="text-lg font-semibold text-gray-800 mb-4">Последние события</h2>
+            {/* Дополнительная информация для разных ролей */}
+            {user?.role === USER_ROLES.CLIENT && (
+                <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 p-6 rounded-2xl">
+                    <h2 className="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-2">Для клиентов</h2>
+                    <p className="text-blue-700 dark:text-blue-300">
+                        В разделе "Мои посылки" вы можете отслеживать статус ваших отправлений,
+                        создавать новые посылки и просматривать историю доставок.
+                    </p>
+                </div>
+            )}
+
+            {user?.role === USER_ROLES.EMPLOYEE && (
+                <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 p-6 rounded-2xl">
+                    <h2 className="text-lg font-semibold text-green-900 dark:text-green-100 mb-2">Для сотрудников</h2>
+                    <p className="text-green-700 dark:text-green-300">
+                        В разделе "Управление посылками" вы можете просматривать все посылки,
+                        изменять их статус и управлять процессом доставки.
+                    </p>
+                </div>
+            )}
+
+            {user?.role === USER_ROLES.ADMIN && (
+                <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 p-6 rounded-2xl">
+                    <h2 className="text-lg font-semibold text-purple-900 dark:text-purple-100 mb-2">Для администраторов</h2>
+                    <p className="text-purple-700 dark:text-purple-300">
+                        В разделе "Панель админа" вы можете управлять пользователями,
+                        просматривать детальную статистику и контролировать систему.
+                    </p>
+                </div>
+            )}
+
+            {/* Недавние действия */}
+            <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm">
+                <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">Недавние действия</h2>
                 <div className="space-y-4">
                     {events.length > 0 ? (
                         events.map((event) => (
@@ -179,7 +220,7 @@ const Dashboard = () => {
                         ))
                     ) : (
                         <div className="text-center py-8 text-gray-500">
-                            <p>Нет недавних событий</p>
+                            <p>Нет недавних действий</p>
                         </div>
                     )}
                 </div>

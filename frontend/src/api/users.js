@@ -45,3 +45,21 @@ export const getCurrentUser = async () => {
     throw error;
   }
 };
+
+/**
+ * Обновить профиль текущего пользователя
+ * @param {Object} userData - Обновляемые данные
+ * @param {string} userData.email - Новый email (опционально)
+ * @param {string} userData.password - Новый пароль (опционально)
+ * @param {string} userData.full_name - Новое полное имя (опционально)
+ * @returns {Promise<Object>} - Обновленные данные пользователя
+ */
+export const updateCurrentUser = async (userData) => {
+  try {
+    const response = await api.put('/users/me', userData);
+    return response.data;
+  } catch (error) {
+    console.error('Update current user error:', error);
+    throw error;
+  }
+};
